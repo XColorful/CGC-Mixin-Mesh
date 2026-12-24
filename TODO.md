@@ -1,6 +1,6 @@
 # TODO
 
-TacZ Mesh Loader（基线：`D:\Github\TacZMeshLoader`，分支 `1.20.1`，提交 `02f6997 Update 0.3.0`）功能统计与 CGC 接入评估。CGC 基线为 `Custom-Gun-Continued` `core1.20.1`（提交 `f0991ebbb`）。
+CGC Mixin Mesh（上游基线：TacZ Mesh Loader，上游仓库 [VellEagle/TacZMeshLoader](https://github.com/VellEagle/TacZMeshLoader)，分支 `1.20.1`，提交 `02f6997 Update 0.3.0`）功能统计与 CGC 接入评估。CGC 基线为 `Custom-Gun-Continued` `core1.20.1`（提交 `f0991ebbb`）。
 
 上游 `mods.toml` 声明版本 `0.3.0`，依赖 TaCZ `1.2.0+`（强制 CLIENT）；`gradle.properties` 的 `mod_version` 仍为 `1.0.0`，本文以 `mods.toml` 与提交记录为准。
 
