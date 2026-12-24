@@ -46,9 +46,15 @@ F01–F06 已知限制：
 | F10 | [网格 VBO / 烘焙缓存与顶点发射](docs/todo/F10-baked-mesh-cache.md) | ✅ CGC 已内置 | 按光照缓存网格并使用高效顶点路径；CGC 由 `StaticBake` / `BakedMesh` 统一承担 |
 | F11 | [光影包 VBO 规避与切换缓存失效](docs/todo/F11-shader-pack-cache.md) | ✅ CGC 已内置 | 光影下避开不兼容的直接 VBO、切换光影时失效缓存 |
 | F12 | [GUI / 界面渲染安全](docs/todo/F12-gui-screen-safety.md) | ✅ CGC 已内置 | GUI 与屏幕内嵌模型禁用直接 VBO，避免菜单打开时拖慢世界渲染 |
-| F13 | [阴影 pass 跳过 mesh 开关](docs/todo/F13-shadow-pass-toggle.md) | ⚠️ 待办 | `renderMeshShadows` 控制光影阴影 pass 中是否绘制 mesh |
-| F14 | [周期性渲染统计日志](docs/todo/F14-debug-render-stats.md) | ⚠️ 待办 | 每 5 秒记录正常 / 阴影 pass 的 AR、CPU 顶点与 VBO 绘制次数 |
-| F15 | [客户端配置与热重载](docs/todo/F15-client-config.md) | ⚠️ 待办 | 客户端配置项与 Forge 自动重载；AR 相关项依赖 F16 |
+| F13 | [阴影 pass 跳过 mesh 开关](docs/todo/F13-shadow-pass-toggle.md) | ✅ 已完成 | `renderMeshShadows=false` 时光影阴影 pass 跳过 mesh 发射、cube 阴影保留；阴影 pass 退回即时路径（完整拆分烘焙层待后续） |
+| F14 | [周期性渲染统计日志](docs/todo/F14-debug-render-stats.md) | ✅ 已完成 | `debugStats=true` 时每 5 秒输出 `[cgcmmesh-debug]` 统计：普通 / 阴影 pass 的 mesh CPU 顶点与含网格 VBO 绘制次数；AR 计数 F16 前为 0 |
+| F15 | [客户端配置与热重载](docs/todo/F15-client-config.md) | ✅ 已完成 | 通过 CGC `IModConfigSpecBuilder` 注册客户端配置与 Forge 自动重载；AR 配置项依赖 F16，暂不注册 |
+
+F13–F15 已知限制：
+
+- F13 仅在光影阴影 pass 内跳过 `poly_mesh` 发射并让 CGC 静态烘焙临时退回即时路径，未拆分 cube / mesh 烘焙缓存；该 pass 内纯 cube 模型同样走即时路径，完整拆分留待后续。
+- F14 的 `vboDraws` 统计含网格的烘焙 VBO 绘制次数（CGC cube 与 mesh 共用 VBO），`arMeshDraws` / `arMeshBuilds` 在 F16 前固定为 0；不统计 cube 部分与烘焙 / 上传耗时。
+- F15 只注册 `shaders.renderMeshShadows` 与 `debug.debugStats`；上游 `accelerated_rendering.arMode` / `arModeWithShaders` / `arForScopes` 依赖 F16，暂不注册。
 
 ## 兼容性与上游适配
 

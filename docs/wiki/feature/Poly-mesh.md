@@ -1,7 +1,7 @@
 [English](#English)
 
 # 枪械、配件与弹药 poly_mesh 网格模型
-> wiki 版本：`0.0.0`.3
+> wiki 版本：`0.0.0`.4
 
 本模组让自定义枪械永续（CGC）的枪械、配件与弹药模型支持基岩版模型 JSON 中的骨骼级 `poly_mesh` 网格，同时保留原有方块（cube）几何，支持 cube 与 mesh 混合模型。
 
@@ -30,7 +30,7 @@
 - 方块展示模型尚未支持 `poly_mesh`
 
 # English
-> wiki version: `0.0.0`.3
+> wiki version: `0.0.0`.4
 
 This mod lets Custom Gun Continued (CGC) gun, attachment and ammo models use bone-level `poly_mesh` geometry from Bedrock model JSON while keeping the original cube geometry, so cube and mesh mixed models are supported.
 

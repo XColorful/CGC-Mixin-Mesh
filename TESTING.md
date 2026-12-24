@@ -3,18 +3,41 @@
 > 本文件只列出**你可以手动在游戏中验证**的项目；日志、Mixin 注入、编译结果等由 Agent 检查，不列在这里。
 > 条目格式：`- [ ]` 待测试，`- [!]` 未通过（在条目下补充现象）。
 > 根目录清单分为两节：`## 当前测试` 记录当前分支新增功能的待测试项；`## 堆积测试` 记录早期分支累积且尚未测试的项目，并保留来源分支标签与记录链接。
-> 测试通过（`[x]`）后条目会移出本文件并归档到对应分支记录文档；当前分支提交记录、已知限制与 PR 进度见 `docs/branchs/feature/scope-and-ammo-mesh.md`。
+> 测试通过（`[x]`）后条目会移出本文件并归档到对应分支记录文档；当前分支提交记录、已知限制与 PR 进度见 `docs/branchs/feature/render-config-and-stats.md`。
 > 当前分支尚未做任何运行时验证。
 
 ## 当前测试
 
-> 当前分支：`feature/scope-and-ammo-mesh`（分支记录：[docs/branchs/feature/scope-and-ammo-mesh.md](docs/branchs/feature/scope-and-ammo-mesh.md)）。
+> 当前分支：`feature/render-config-and-stats`（分支记录：[docs/branchs/feature/render-config-and-stats.md](docs/branchs/feature/render-config-and-stats.md)）。
 > 构建产物：`forge-compat/build/libs/cgcmmesh-0.0.0-forge-1.20.1.jar`（需安装重混淆后的 jar）。
 > 测试前准备：
-> - 瞄具模型：准备含 `poly_mesh` 的配件模型 JSON，包含 `ocular` / `ocular_scope` / `ocular_sight`、`ocular_ring`、`division`（可含数字后缀）与 `scope_body` 骨骼，并配置 `enable_scope` / `enable_sight` 数据。
-> - 弹药模型：准备含 `poly_mesh` 的模型 JSON 放在 `cgc_models/<path>.json` 或 `geo_models/<path>.json`，分别在弹药 display 的 `model`、`ammo_entity_display.model`、`shell_display.model` 指向对应 `<namespace>:<path>`，并配置各自 `texture_location`。
+> - 至少准备一个含 `poly_mesh` 的枪械 / 配件 / 弹药模型（cube-only 模型作为对照）；阴影与 pass 统计测试需要安装光影兼容组件并在游戏内启用光影包。
+> - 配置文件为 `config/cgcmmesh-client.toml`（首次启动后生成），修改后直接保存以验证 Forge 自动热重载。
 
-### F05 瞄具 ocular / division mesh 模板渲染（`af58342`）
+### F15 客户端配置与热重载（`075db7b`）
+
+- [ ] 首次启动后生成 `config/cgcmmesh-client.toml`，包含 `[shaders]` 的 `renderMeshShadows = false` 与 `[debug]` 的 `debugStats = true`；文件不含 `accelerated_rendering` 配置段
+- [ ] 保留上述默认配置进入游戏：光影下网格不投射阴影，日志约每 5 秒出现 `[cgcmmesh-debug] [render-stats] ...`；将 `debugStats` 改为 `false` 并保存（不重启），日志不再出现该统计；改回 `true` 保存后约 5 秒恢复输出
+- [ ] 将配置文件改为非法内容（如布尔项写入非布尔值）或删除配置文件后重启：游戏不崩溃，配置读取失败时按默认值回退（`renderMeshShadows=false`、`debugStats` 关闭统计），无配置相关异常刷屏
+
+### F13 阴影 pass 跳过 mesh 开关（`e23e47d`）
+
+- [ ] 光影开启、`renderMeshShadows=false`（默认）时，含 `poly_mesh` 的枪械 / 配件 / 弹药在实体与展示框阴影中仅 cube 部分投射阴影，mesh 不投射阴影，无异常阴影尖刺或网格残影；纯 cube 模型的阴影与 CGC 原版一致
+- [ ] `renderMeshShadows=false` 时在光影下移动 / 切换多个含网格模型：cube 阴影正常且稳定，无闪烁、缺面；阴影 pass 全部模型退回即时路径属于已知性能限制，确认没有明显报错
+- [ ] 光影下将 `renderMeshShadows` 改为 `true` 并保存热重载：mesh 恢复投射阴影；改回 `false` 保存后再次跳过 mesh 阴影
+- [ ] 无光影或未安装光影兼容组件时，含网格模型的渲染与阴影行为与改动前一致，未出现网格消失或异常
+
+### F14 周期性渲染统计日志（`fbbb094`）
+
+- [ ] `debugStats=true`（默认）时客户端日志约每 5 秒出现 `[cgcmmesh-debug] [render-stats] FPS=... | normal[pass=0]: cpuVertices/frame=... vboDraws/frame=... arMeshDraws/frame=0 arMeshBuilds/5s=0 | shadow[pass=1]: ...`；静态展示含网格模型时 normal 的 `vboDraws` 大于 0，第一人称 / 即时路径的 `cpuVertices` 增加；`arMeshDraws` 与 `arMeshBuilds` 始终为 `0`
+- [ ] 光影开启且 `renderMeshShadows=false` 时 shadow（`pass=1`）的 mesh `cpuVertices` / `vboDraws` 为 `0`；将 `renderMeshShadows` 改为 `true` 后 shadow pass 出现非零计数
+- [ ] `debugStats=false` 保存热重载后不再输出 `[cgcmmesh-debug]` 日志；重新开启后约每 5 秒恢复输出，且计数从零重新开始（不包含关闭期间累计值）
+
+## 堆积测试
+
+### feature/scope-and-ammo-mesh（记录：[docs/branchs/feature/scope-and-ammo-mesh.md](docs/branchs/feature/scope-and-ammo-mesh.md)）
+
+#### F05 瞄具 ocular / division mesh 模板渲染（`af58342`）
 
 - [ ] 含 `poly_mesh` 的 `ocular` / `ocular_scope` / `ocular_sight` 骨骼配件，第一人称开镜 / 机瞄模板遮罩正常：目镜区域写入模板、镜身按模板孔裁剪、目镜遮罩与圆形孔不黑屏、网格目镜不缺失、不重复绘制
 - [ ] 含 `poly_mesh` 的 `division` 骨骼配件，第一人称开镜与机瞄显示网格准心：开镜时准心位于圆形目镜孔内并随模板测试正确遮挡，机瞄准心按 CGC 原准心深度/模板逻辑显示
@@ -25,7 +48,7 @@
 - [ ] 配件模型含 `poly_mesh` 但损坏 / 解析失败时保持 cube-only 模型，瞄具模板不缺失、不崩溃
 - [ ] 光影包环境下网格瞄具的第一人称模板遮罩与准心表现与 CGC 原 cube 瞄具一致（若测试环境安装光影包）
 
-### F06 弹药模型 mesh 支持（`f4ee379`）
+#### F06 弹药模型 mesh 支持（`f4ee379`）
 
 - [ ] 弹药物品 display `model` 指向含 `poly_mesh` 的模型：手持（第一人称）、掉落物（GROUND）、展示框（FIXED）/ 展示（HEAD、NONE）显示网格子弹模型，贴图使用 display 的 `texture_location`；GUI 物品图标仍按 CGC 原 slot 贴图显示
 - [ ] 弹药实体 `ammo_entity_display.model` 指向含 `poly_mesh` 的模型：飞行中的子弹实体显示网格模型并使用 `ammo_entity_display` 贴图，飞行 / 消失正常
@@ -35,8 +58,6 @@
 - [ ] 加载含网格的三类模型时，客户端日志分别出现 `[cgcmmesh] Loaded poly_mesh ammo model '<路径>'`、`[cgcmmesh] Loaded poly_mesh ammo entity model '<路径>'`、`[cgcmmesh] Loaded poly_mesh ammo shell model '<路径>'`
 - [ ] 弹药模型同时含 cube 与 `poly_mesh` 时两者同时正确显示；骨骼名带 `_illuminated` 的网格满亮显示
 - [ ] 执行 `/cgc reload_client` 或资源重载后，三类弹药网格重新加载正常，无重复网格、解析异常或 Mixin 报错
-
-## 堆积测试
 
 ### feature/lod-and-attachment-mesh（记录：[docs/branchs/feature/lod-and-attachment-mesh.md](docs/branchs/feature/lod-and-attachment-mesh.md)）
 
