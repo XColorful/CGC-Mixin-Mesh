@@ -21,7 +21,7 @@
   - 统计帧边界复用 CGC `EventType.RENDER_FRAME_EVENT` 与 `CustomGun.getEventRegister()`。
   - 光影 pass 判定复用 CGC `IrisCompat.isRenderShadow()` / `isUsingRenderPack()`。
   - 新增客户端 Mixin `StaticBakeMixin`（CGC `StaticBake.eligible` / `drawMesh`）与 `BakedMeshMixin`（CGC `BakedMesh.bake`），`remap = false`，无新的平台 API 直接调用；`core` 无 `net.minecraftforge.*` / `net.neoforged.*` import。
-- 推送状态：**未推送**（分支与本地 `.wiki` 仓库均只在本地提交）
+- 推送状态：已推送 `origin/feature/render-config-and-stats`，wiki 已推送；PR https://github.com/XColorful/CGC-Mixin-Mesh/pull/4（待审查）
 
 ## 提交记录
 
