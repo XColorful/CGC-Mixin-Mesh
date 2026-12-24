@@ -1,0 +1,594 @@
+package dev.xcolorful.cgcmixin.mesh.client.model.mesh;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.xcolorful.cgcmixin.mesh.CgcmMesh;
+import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
+import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
+import dev.xcolorful.customgun.client.model.bedrock.BedrockPart;
+import dev.xcolorful.customgun.client.util.ClientRenderUtils;
+import dev.xcolorful.customgun.core.api.resource.assets.model.bedrock.geometry.NodeName;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 解析并管理一个基岩模型里的全部 {@code poly_mesh}。
+ *
+ * <ul>
+ *     <li>解析 {@code minecraft:geometry[0]} 中各骨骼的 {@code poly_mesh}</li>
+ *     <li>把网格挂载到 CGC {@link BedrockPart#cubes}，保留原有 cube 几何（cube + mesh 混合模型）</li>
+ *     <li>维护发光祖先传播、半透明骨骼、子树排除、ocular / ocular_ring / division 隐藏组</li>
+ *     <li>提供子树直接渲染、瞄具模板渲染与包围范围计算，供后续配件 / 瞄具 / 弹匣特性复用</li>
+ * </ul>
+ */
+@NeedHumanReview
+@PureAiGenerated
+public final class PolyMeshModel {
+
+    private static final int FULL_BRIGHT = ClientRenderUtils.LightTexture_.pack(15, 15);
+
+    private final Map<String, List<PolyMesh>> meshMap = new LinkedHashMap<>();
+    private final Set<String> translucentBones = new HashSet<>();
+    private final Map<String, BedrockPart> partByName = new HashMap<>();
+    private final Set<String> meshAncestorBones = new HashSet<>();
+    private final Set<String> illuminatedBones = new HashSet<>();
+
+    private final Set<String> excludedBones = new HashSet<>();
+    private String excludeSubtreeRoot = null;
+
+    private final Set<String> ocularBones = new HashSet<>();
+    private final Set<String> ocularRingBones = new HashSet<>();
+    private final Set<String> divisionBones = new HashSet<>();
+    private final Set<String> specialRootBones = new HashSet<>();
+    private boolean ocularBonesHidden = false;
+    private boolean ocularRingBonesHidden = false;
+
+    public PolyMeshModel(JsonObject rawJson) {
+        parse(rootGeometry(rawJson));
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private static JsonObject rootGeometry(JsonObject rawJson) {
+        if (!rawJson.has("minecraft:geometry")) return null;
+        JsonArray geometries = rawJson.getAsJsonArray("minecraft:geometry");
+        if (geometries == null || geometries.isEmpty()) return null;
+        JsonElement first = geometries.get(0);
+        if (first == null || !first.isJsonObject()) return null;
+        return first.getAsJsonObject();
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void parse(JsonObject geometry) {
+        if (geometry == null) return;
+        JsonObject description = geometry.has("description") ? geometry.getAsJsonObject("description") : null;
+        if (description == null || !description.has("texture_width") || !description.has("texture_height")) {
+            throw new IllegalArgumentException("poly_mesh model is missing description.texture_width / texture_height");
+        }
+        float texWidth = description.get("texture_width").getAsFloat();
+        float texHeight = description.get("texture_height").getAsFloat();
+        JsonArray bones = geometry.has("bones") ? geometry.getAsJsonArray("bones") : null;
+        if (bones == null) return;
+
+        for (JsonElement boneElement : bones) {
+            JsonObject boneObject = boneElement.getAsJsonObject();
+            if (!boneObject.has("poly_mesh") || !boneObject.has("name")) continue;
+            String name = boneObject.get("name").getAsString();
+            float pivotX = 0.0F, pivotY = 0.0F, pivotZ = 0.0F;
+            if (boneObject.has("pivot")) {
+                JsonArray pivot = boneObject.getAsJsonArray("pivot");
+                pivotX = pivot.get(0).getAsFloat();
+                pivotY = pivot.get(1).getAsFloat();
+                pivotZ = pivot.get(2).getAsFloat();
+            }
+            PolyMesh mesh = new PolyMesh(boneObject.getAsJsonObject("poly_mesh"), texWidth, texHeight,
+                    pivotX, pivotY, pivotZ);
+            if (mesh.getVertexCount() <= 0) continue;
+            meshMap.computeIfAbsent(name, key -> new ArrayList<>()).add(mesh);
+            if (name.toLowerCase(Locale.ROOT).contains("translucent")) {
+                translucentBones.add(name);
+                mesh.setTranslucent(true);
+            }
+        }
+    }
+
+    /**
+     * 把解析出的网格挂到模型骨骼树上，并建立祖先 / 发光 / 隐藏组索引。
+     * 同一模型重复 resetCache 时会随 BedrockPart 树一同重建，不会叠加到旧节点。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    public void attach(Collection<BedrockPart> roots) {
+        partByName.clear();
+        meshAncestorBones.clear();
+        illuminatedBones.clear();
+        if (roots == null) return;
+
+        IdentityHashMap<BedrockPart, Boolean> visited = new IdentityHashMap<>();
+        for (BedrockPart root : roots) {
+            indexParts(root, visited);
+        }
+
+        for (String boneName : meshMap.keySet()) {
+            BedrockPart part = partByName.get(boneName);
+            if (part == null) {
+                CgcmMesh.LOGGER.warn("[cgcmmesh] poly_mesh bone '{}' not found in model bone tree, mesh skipped", boneName);
+                continue;
+            }
+            collectAncestors(part);
+        }
+
+        for (BedrockPart root : roots) {
+            propagateIllumination(root, false);
+        }
+
+        for (Map.Entry<String, List<PolyMesh>> entry : meshMap.entrySet()) {
+            BedrockPart part = partByName.get(entry.getKey());
+            if (part == null) continue;
+            for (PolyMesh mesh : entry.getValue()) {
+                mesh.attachTo(this, entry.getKey());
+                part.cubes.add(mesh);
+            }
+        }
+
+        autoDetectHiddenGroups();
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void indexParts(BedrockPart part, IdentityHashMap<BedrockPart, Boolean> visited) {
+        if (part == null || visited.put(part, Boolean.TRUE) != null) return;
+        if (part.name != null) {
+            partByName.putIfAbsent(part.name, part);
+        }
+        for (int i = 0; i < part.children.size(); i++) {
+            indexParts(part.children.get(i), visited);
+        }
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void collectAncestors(BedrockPart part) {
+        for (BedrockPart current = part; current != null; current = current.getParent()) {
+            if (current.name != null) meshAncestorBones.add(current.name);
+        }
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void propagateIllumination(BedrockPart part, boolean parentIlluminated) {
+        if (part == null) return;
+        boolean illuminated = parentIlluminated
+                || part.illuminated
+                || (part.name != null && NodeName.Suffix.ILLUMINATE.matches(part.name));
+        if (illuminated && part.name != null && meshMap.containsKey(part.name)) {
+            illuminatedBones.add(part.name);
+        }
+        for (int i = 0; i < part.children.size(); i++) {
+            propagateIllumination(part.children.get(i), illuminated);
+        }
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void autoDetectHiddenGroups() {
+        Set<String> ocular = new LinkedHashSet<>();
+        Set<String> ocularRing = new LinkedHashSet<>();
+        Set<String> division = new LinkedHashSet<>();
+        for (String name : partByName.keySet()) {
+            if (NodeName.OCULAR_RING.matches(name)) {
+                ocularRing.add(name);
+            } else if (isOcularRoot(name)) {
+                ocular.add(name);
+            } else if (isDivisionRoot(name)) {
+                division.add(name);
+            }
+        }
+        setOcularSubtrees(ocular);
+        setOcularRingSubtrees(ocularRing);
+        setDivisionSubtrees(division);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private static boolean isOcularRoot(String name) {
+        if (NodeName.OCULAR.matches(name) || NodeName.OCULAR_SIGHT.matches(name) || NodeName.OCULAR_SCOPE.matches(name)) {
+            return true;
+        }
+        if (NodeName.Prefix.OCULAR_SIGHT.matches(name)) {
+            return isNumericSuffix(name.substring("ocular_sight_".length()));
+        }
+        if (NodeName.Prefix.OCULAR_SCOPE.matches(name)) {
+            return isNumericSuffix(name.substring("ocular_scope_".length()));
+        }
+        if (name.startsWith("ocular_") && !name.startsWith("ocular_ring")) {
+            return isNumericSuffix(name.substring("ocular_".length()));
+        }
+        return false;
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private static boolean isDivisionRoot(String name) {
+        if (NodeName.DIVISION.matches(name)) return true;
+        if (name.startsWith("division_")) {
+            return isNumericSuffix(name.substring("division_".length()));
+        }
+        return false;
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private static boolean isNumericSuffix(String suffix) {
+        if (suffix.isEmpty()) return false;
+        for (int i = 0; i < suffix.length(); i++) {
+            char c = suffix.charAt(i);
+            if (c < '0' || c > '9') return false;
+        }
+        return true;
+    }
+
+    // --------Query--------
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public boolean hasAnyMesh() {
+        return !meshMap.isEmpty();
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public boolean hasTranslucentMeshes() {
+        return !translucentBones.isEmpty();
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public Set<String> getTranslucentBones() {
+        return Collections.unmodifiableSet(translucentBones);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public Set<String> getIlluminatedBones() {
+        return Collections.unmodifiableSet(illuminatedBones);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public boolean isIlluminatedBone(String boneName) {
+        return boneName != null && illuminatedBones.contains(boneName);
+    }
+
+    /**
+     * 正常渲染路径（CGC {@code BedrockPart.compile}）是否应跳过该骨骼的网格。
+     * 子树渲染与模板渲染会直接调用 {@link PolyMesh#compileAlways}，不经过此过滤。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    boolean isHiddenForNormalPass(String boneName) {
+        if (boneName == null) return false;
+        if (divisionBones.contains(boneName)) return true;
+        if (ocularBonesHidden && ocularBones.contains(boneName)) return true;
+        if (ocularRingBonesHidden && ocularRingBones.contains(boneName)) return true;
+        return !excludedBones.isEmpty() && excludedBones.contains(boneName);
+    }
+
+    // --------Subtree exclusion--------
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public void setExcludeSubtree(String rootBoneName) {
+        if (rootBoneName == null) {
+            clearExcludeSubtree();
+            return;
+        }
+        if (rootBoneName.equals(excludeSubtreeRoot)) return;
+        excludeSubtreeRoot = rootBoneName;
+        excludedBones.clear();
+        BedrockPart bone = findBone(rootBoneName);
+        if (bone != null) collectSubtreeBones(bone, excludedBones);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public void addExcludeSubtree(String rootBoneName) {
+        if (rootBoneName == null) return;
+        BedrockPart bone = findBone(rootBoneName);
+        if (bone != null) {
+            collectSubtreeBones(bone, excludedBones);
+            excludeSubtreeRoot = null;
+        }
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public void clearExcludeSubtree() {
+        excludeSubtreeRoot = null;
+        excludedBones.clear();
+    }
+
+    // --------Hidden groups (ocular / ocular_ring / division)--------
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public void setOcularSubtrees(Collection<String> rootBoneNames) {
+        collectSubtrees(rootBoneNames, ocularBones);
+        if (rootBoneNames != null) specialRootBones.addAll(rootBoneNames);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public void setOcularRingSubtrees(Collection<String> rootBoneNames) {
+        collectSubtrees(rootBoneNames, ocularRingBones);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public void setDivisionSubtrees(Collection<String> rootBoneNames) {
+        collectSubtrees(rootBoneNames, divisionBones);
+        if (rootBoneNames != null) specialRootBones.addAll(rootBoneNames);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void collectSubtrees(Collection<String> rootBoneNames, Set<String> result) {
+        result.clear();
+        if (rootBoneNames == null) return;
+        for (String name : rootBoneNames) {
+            BedrockPart bone = findBone(name);
+            if (bone != null) collectSubtreeBones(bone, result);
+        }
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void collectSubtreeBones(BedrockPart bone, Set<String> result) {
+        if (bone == null) return;
+        if (bone.name != null) result.add(bone.name);
+        for (int i = 0; i < bone.children.size(); i++) {
+            collectSubtreeBones(bone.children.get(i), result);
+        }
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public void setOcularBonesHidden(boolean hidden) {
+        this.ocularBonesHidden = hidden;
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public void setOcularRingBonesHidden(boolean hidden) {
+        this.ocularRingBonesHidden = hidden;
+    }
+
+    // --------Subtree rendering & bounds--------
+
+    /**
+     * 按 CGC 骨骼可见性 / 排除 / 隐藏组规则，把指定骨骼子树的网格写入传入的 VertexConsumer。
+     * 适用于弹匣等功能渲染器直接写入顶点（poseStack 位于子树根骨骼的父空间）。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    public void renderSubtreeDirect(String rootBoneName, PoseStack poseStack, VertexConsumer consumer,
+                                    int light, int overlay) {
+        BedrockPart bone = findBone(rootBoneName);
+        if (bone == null) return;
+        renderBonesNormal(bone, poseStack, consumer, light, overlay,
+                1.0F, 1.0F, 1.0F, 1.0F);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public void renderSubtreeDirect(String rootBoneName, PoseStack poseStack, VertexConsumer consumer,
+                                    int light, int overlay,
+                                    float red, float green, float blue, float alpha) {
+        BedrockPart bone = findBone(rootBoneName);
+        if (bone == null) return;
+        renderBonesNormal(bone, poseStack, consumer, light, overlay, red, green, blue, alpha);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void renderBonesNormal(BedrockPart bone, PoseStack poseStack, VertexConsumer consumer,
+                                   int light, int overlay,
+                                   float red, float green, float blue, float alpha) {
+        if (bone == null || !bone.visible) return;
+        String name = bone.name;
+        if (name == null || !meshAncestorBones.contains(name)) return;
+        if (isHiddenForNormalPass(name)) return;
+
+        poseStack.pushPose();
+        try {
+            bone.translate_rotate_scale(poseStack);
+            List<PolyMesh> meshes = meshMap.get(name);
+            if (meshes != null) {
+                int actualLight = isIlluminatedPart(bone) ? FULL_BRIGHT : light;
+                for (PolyMesh mesh : meshes) {
+                    mesh.compileAlways(poseStack.last(), consumer, actualLight, overlay,
+                            red, green, blue, alpha);
+                }
+            }
+            for (int i = 0; i < bone.children.size(); i++) {
+                renderBonesNormal(bone.children.get(i), poseStack, consumer, light, overlay,
+                        red, green, blue, alpha);
+            }
+        } finally {
+            poseStack.popPose();
+        }
+    }
+
+    /**
+     * 瞄具模板用子树渲染：忽略可见性 / 排除 / 隐藏组 / 半透明分层，但跳过子树内嵌套的其他特殊组根。
+     * poseStack 需已应用目标骨骼父级的变换，目标骨骼自身变换由本方法施加（与 CGC {@code BedrockPart.render} 一致）。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    public void renderSubtreeForStencil(String rootBoneName, PoseStack poseStack, VertexConsumer consumer,
+                                        int light, int overlay) {
+        BedrockPart bone = findBone(rootBoneName);
+        if (bone == null) return;
+        renderBonesForStencil(bone, poseStack, consumer, light, overlay, true);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void renderBonesForStencil(BedrockPart bone, PoseStack poseStack, VertexConsumer consumer,
+                                       int light, int overlay, boolean isTop) {
+        if (bone == null) return;
+        String name = bone.name;
+        if (name == null || !meshAncestorBones.contains(name)) return;
+        if (!isTop && specialRootBones.contains(name)) return;
+
+        poseStack.pushPose();
+        try {
+            bone.translate_rotate_scale(poseStack);
+            List<PolyMesh> meshes = meshMap.get(name);
+            if (meshes != null) {
+                int actualLight = isIlluminatedPart(bone) ? FULL_BRIGHT : light;
+                for (PolyMesh mesh : meshes) {
+                    mesh.compileAlways(poseStack.last(), consumer, actualLight, overlay,
+                            1.0F, 1.0F, 1.0F, 1.0F);
+                }
+            }
+            for (int i = 0; i < bone.children.size(); i++) {
+                renderBonesForStencil(bone.children.get(i), poseStack, consumer, light, overlay, false);
+            }
+        } finally {
+            poseStack.popPose();
+        }
+    }
+
+    /**
+     * 骨骼空间渲染：poseStack 已包含目标骨骼自身变换（与 CGC 方块编译状态一致），输出双面网格。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    public void renderSubtreeInBoneSpace(String rootBoneName, PoseStack poseStack, VertexConsumer consumer,
+                                         int light, int overlay,
+                                         float red, float green, float blue, float alpha) {
+        BedrockPart bone = findBone(rootBoneName);
+        if (bone == null) return;
+        renderBonesInBoneSpace(bone, poseStack, consumer, light, overlay, red, green, blue, alpha, true);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void renderBonesInBoneSpace(BedrockPart bone, PoseStack poseStack, VertexConsumer consumer,
+                                        int light, int overlay,
+                                        float red, float green, float blue, float alpha,
+                                        boolean isTop) {
+        if (bone == null) return;
+        String name = bone.name;
+        if (name == null || !meshAncestorBones.contains(name)) return;
+        if (!isTop && specialRootBones.contains(name)) return;
+
+        poseStack.pushPose();
+        try {
+            if (!isTop) bone.translate_rotate_scale(poseStack);
+            List<PolyMesh> meshes = meshMap.get(name);
+            if (meshes != null) {
+                int actualLight = isIlluminatedPart(bone) ? FULL_BRIGHT : light;
+                for (PolyMesh mesh : meshes) {
+                    mesh.compileDoubleSided(poseStack.last(), consumer, actualLight, overlay,
+                            red, green, blue, alpha);
+                }
+            }
+            for (int i = 0; i < bone.children.size(); i++) {
+                renderBonesInBoneSpace(bone.children.get(i), poseStack, consumer, light, overlay,
+                        red, green, blue, alpha, false);
+            }
+        } finally {
+            poseStack.popPose();
+        }
+    }
+
+    /**
+     * 计算指定骨骼子树网格在目标骨骼局部空间中的包围范围（像素单位）。
+     * 不包含目标骨骼自身变换，跳过子树内嵌套的其他特殊组根；没有网格时返回 null。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    public float[] computeSubtreeBoundsInBoneSpace(String rootBoneName) {
+        BedrockPart bone = findBone(rootBoneName);
+        if (bone == null) return null;
+        float[] bounds = {
+                Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE,
+                -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE
+        };
+        collectBounds(bone, new PoseStack(), bounds, true);
+        return bounds[0] > bounds[3] ? null : bounds;
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void collectBounds(BedrockPart bone, PoseStack poseStack, float[] bounds, boolean isTop) {
+        if (bone == null) return;
+        String name = bone.name;
+        if (name == null || !meshAncestorBones.contains(name)) return;
+        if (!isTop && specialRootBones.contains(name)) return;
+
+        poseStack.pushPose();
+        try {
+            if (!isTop) bone.translate_rotate_scale(poseStack);
+            List<PolyMesh> meshes = meshMap.get(name);
+            if (meshes != null) {
+                for (PolyMesh mesh : meshes) {
+                    mesh.expandBounds(poseStack.last().pose(), bounds);
+                }
+            }
+            for (int i = 0; i < bone.children.size(); i++) {
+                collectBounds(bone.children.get(i), poseStack, bounds, false);
+            }
+        } finally {
+            poseStack.popPose();
+        }
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public boolean hasMeshInSubtree(String boneName) {
+        BedrockPart bone = findBone(boneName);
+        return bone != null && hasMeshInSubtreeInternal(bone);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private boolean hasMeshInSubtreeInternal(BedrockPart bone) {
+        if (bone == null) return false;
+        if (bone.name != null && meshMap.containsKey(bone.name)) return true;
+        for (int i = 0; i < bone.children.size(); i++) {
+            if (hasMeshInSubtreeInternal(bone.children.get(i))) return true;
+        }
+        return false;
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private BedrockPart findBone(String name) {
+        return name == null ? null : partByName.get(name);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private boolean isIlluminatedPart(BedrockPart part) {
+        if (part == null) return false;
+        return part.illuminated || (part.name != null && illuminatedBones.contains(part.name));
+    }
+}
