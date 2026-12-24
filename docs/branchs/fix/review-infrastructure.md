@@ -54,3 +54,24 @@
 - 未启动客户端/专用服务端实机验证：`CgcmMeshForge` 无参构造与客户端 `ForgeClientSetup` 事件订阅加载、客户端配置生成/热重载（`config/cgcmmesh-client.toml` 路径与默认值保持不变）、`ClientEventHandlers` 事件注册日志、模型类型注册时序与全部 poly_mesh 渲染路径。
 - 现有 `TESTING.md` 中手动测试项仍全部未执行/未勾选；本次未新增测试项。
 - 新引入的 CGC 常量引用（`AssetsFolderName`、`BedrockModelTag`、`_GeometryModelTag`、`_BoneTag`、`_DescriptionTag`、`NodeName.Prefix`）已通过编译，但运行时取值与原有字面量一致性的最终确认需随现有游戏测试一起验证。
+
+## 二次自查：简单目录结构与注册方式
+
+> 参照同系列 review 提交 `review: Inspect simple directory structure issue`（GunLib `edcfdc8`、Overrider `a2cca72`、Tweaks `38db899`）的同类问题，重新扫描 `forge-compat/src/main/java` 与 `core/src/main/java`；**无需代码改动**，仅记录核对结论。
+
+| 核对项 | 结论与依据 |
+| --- | --- |
+| 平台侧类目录结构 | **已符合**：`forge/` 根仅保留 `@Mod` 主类 `CgcmMeshForge`，`forgeclient/` 根仅保留客户端入口 `CgcmMeshForgeClient`（与 CGC `CustomGunForge`/`CustomGunForgeClient`、Tactical `CgcTacticalForge`/`CgcTacticalForgeClient` 一致）；唯一平台注册实现类 `ForgeClientSetup` 已位于 `forgeclient/init`，无与模组主类同层的平台实现类。 |
+| 主类注册方式 | **已符合**：`CgcmMeshForge` 构造仅调用 `CgcmMesh.init(mcSide)` 与客户端侧的 `CgcmMeshForgeClient.init()`，不在 Forge 主类中逐个手动注册；无 core `CommonSetup#onCommonSetup` 在平台侧的重复接线（本模组无 CommonSetup）。 |
+| 事件注册 | **已符合**：客户端 setup 通过 `ForgeClientSetup` 的 `@Mod.EventBusSubscriber(value = Dist.CLIENT, modid = ..., bus = Bus.MOD)` + `@SubscribeEvent` 装饰器注册，回调经 `event.enqueueWork(CgcmMeshClient::onClientSetup)` 交由 core；内部渲染事件沿用 CGC `IEventHandler`，由 core `ClientEventHandlers.registerAll(CustomGun.getEventRegister())` 在 `CgcmMeshClient.init()` 注册（对齐 Tactical `client/event/custom/ClientEventHandlers`）。 |
+| 配置注册 | **已符合**：客户端配置由 core `MeshClientConfig.init()` 在 `CgcmMeshClient.init()` 阶段通过 `CustomGun.getModConfigSpecBuilder()` + `buildAndRegister(ModConfigType.CLIENT)` 注册，与 CGC `ClientModConfig` / Tactical `ClientModConfig` 一致；无平台侧包装类或重复注册。配置项每次读取实时取值、无常量缓存，故与 Tactical Addon 一样无需 `ForgeModConfigEvent` 转发重载回调。 |
+| 按键/指令/网络 | **无需修改**：模组仍无按键、指令、网络注册逻辑。 |
+| `@NeedHumanReview(todo = ...)` 残留 | **无**：全仓库 `core/src/main/java` 与 `forge-compat/src/main/java` 中 `@NeedHumanReview(todo` 为 `0` 处。 |
+
+### 二次自查的构建与静态检查
+
+- 构建命令：`JAVA_HOME="E:/Software/Minecraft/JDK/jdk-17" JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" ./gradlew :forge-compat:compileJava :forge-compat:reobfJar --offline`
+- 结果：退出码 `0`，`BUILD SUCCESSFUL`（`12 actionable tasks: 5 executed, 7 up-to-date`）。
+- 静态检查：`core/src/main/java` 无 `net.minecraftforge.*` / `net.neoforged.*` / `org.bukkit.*` 等平台 import，无 `@Mod.*` / `@SubscribeEvent`；`@NeedHumanReview(todo` 为 `0` 处；未新增/修改美术、音频、语言等资源或依赖；未修改 `.claude/skills/ai-generation-convention/SKILL.md`。
+- jar 校验：包内平台类为 `forge/CgcmMeshForge`、`forgeclient/CgcmMeshForgeClient`、`forgeclient/init/ForgeClientSetup`，无已被删除的 `ForgeClientMeshConfig`。
+- 未验证项：与上文一致，仍未做客户端/专用服务端实机验证。
