@@ -1,9 +1,11 @@
 {
-  "package": "dev.xcolorful.cgcmixin.mesh.client.mixin",
+  "package": "dev.xcolorful.cgcmixin.mesh.forgeclient.mixin",
   "minVersion": "0.8",
   "compatibilityLevel": "JAVA_17",
   "refmap": "cgcmmesh.refmap.json",
-  "client": [],
+  "client": [
+    "GunDisplayInstanceMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
