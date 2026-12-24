@@ -17,7 +17,7 @@
 - 运行时验证：**未执行**。未启动游戏 / 专用服务端，未做日志检查与游戏内测试；所有手动项见 `TESTING.md`，均未勾选。
 - 新增 AI 标记：F05 `@PureAiGenerated` 11 处 / `@NeedHumanReview` 11 处；F06 `@PureAiGenerated` 6 处 / `@NeedHumanReview` 6 处；合计 17 / 17（统计范围 `74b55fd..f4ee379`，仅统计新增代码行）
 - 平台 API 使用：未引入新的平台 API / import；新增客户端 Mixin `AttachmentModelRenderMixin`（CGC `_AttachmentModelRender`）与 `ClientAmmoIndexInstanceMixin`（CGC `ClientAmmoIndexInstance`），均复用 CGC `ClientRenderHelper` / `IrisCompat` / `ModelObject` 渲染体系；`core` 无 `net.minecraftforge.*` / `net.neoforged.*` import
-- 推送状态：**未推送**（按要求仅本地提交）
+- 推送状态：已推送 `origin/feature/scope-and-ammo-mesh`；PR https://github.com/XColorful/CGC-Mixin-Mesh/pull/3（待审查）
 
 ## 提交记录
 
