@@ -38,6 +38,10 @@ description: 涉及 CGC Mixin Mesh 仓库的任何修改都必须先阅读的规
 - `forge-compat` 平台包结构遵循 CGC：
   - 通用适配与 Mixin：`dev.xcolorful.cgcmixin.mesh.forge.*`、`dev.xcolorful.cgcmixin.mesh.forge.mixin.*`
   - 客户端适配与 Mixin：`dev.xcolorful.cgcmixin.mesh.forgeclient.*`、`dev.xcolorful.cgcmixin.mesh.forgeclient.mixin.*`
+- Mixin 放置与配置登记遵循 CGC 的 core / forge 两侧结构：
+  - 不依赖平台 API（不 import 或引用 `net.minecraftforge.*`、`net.neoforged.*` 等）的 Mixin 放 `core` 侧（通用放 `...core.mixin`，客户端放 `...client.mixin`），登记到 `core/src/main/resources/` 下的 core mixin 配置（`mixin_config_file`）
+  - 引用 Forge 类或接口的 Mixin 放 `forge` / `forgeclient` 侧，登记到 `forge-compat/src/main/resources/` 下的 forge mixin 配置（`mixin_config_file_forge`）
+  - `forge-compat/build.gradle` 的 manifest `MixinConfigs` 拼接 core 与 forge 两侧配置；新增或迁移 Mixin 时必须同步更新对应配置与包名，不得出现 forge 侧 Mixin 类未在 mixin 配置中登记的情况
 - 新增平台 API 用法时按项目规则报告，由用户决定是否需要兼容封装
 
 ## 优先参考并复用 CGC
@@ -46,7 +50,7 @@ description: 涉及 CGC Mixin Mesh 仓库的任何修改都必须先阅读的规
   - 网络：优先使用 CGC 的 `IMessage<T>`、`INetworkAdapter`、`NetworkHandler`、`SendUtils` 等既有通道与注册方式，不要在 本模组内另建 `SimpleChannel`、`NetworkRegistry`、独立协议号或平行网络注册表
   - 配置：优先复用 CGC `IModConfigSpecBuilder` / `IModConfigSpec` 或现有配置入口
   - 其他：平台层包结构、模组加载检测、事件/注册、兼容访问等，都先对照 CGC 现有实现
-- 平台侧代码（如 Forge 入口、事件、注册与 Mixin）按 CGC 的模块/包结构组织到 `forge` / `forgeclient` 适配层，不放进 `core`；不要脱离 CGC 既有布局自行发明一套平行结构
+- 平台侧代码（如 Forge 入口、事件、注册）按 CGC 的模块/包结构组织到 `forge` / `forgeclient` 适配层，不放进 `core`；Mixin 按上方“Mixin 放置与配置登记”规则选择 core 或 forge 侧；不要脱离 CGC 既有布局自行发明一套平行结构
 - 只有 CGC 没有等价能力时才在平台层实现适配器；若 CGC 抽象缺失或与需求冲突，先记录并询问，不要自行在 core 或 本模组内另建基础设施
 - 需要兼容第三方模组时可以引入其编译期依赖，直接调用其公开 API，不强制使用反射；可选兼容仍需保留安装检测与 API 结构不符/链接失败时的降级熔断，保证未安装该模组时不崩溃。兼容依赖坐标按 CGC 写法写入 `gradle.properties`，`build.gradle` 只引用属性并统一使用 `compileOnly`，不添加 `implementation` / `runtimeOnly` 运行或测试依赖
 
@@ -82,7 +86,7 @@ description: 涉及 CGC Mixin Mesh 仓库的任何修改都必须先阅读的规
 - 所有代码均按 AI 生成处理，统一添加 AI 标记
 - 开工前按需加载项目既有 convention skill/文档
 - 不得包含原美术资产、音效资产等受 [CC-BY-NC-ND-4.0] 限制的原项目资产；现有 `logo.png`（及 `logo/`）为项目作者自制，可保留；后续不要引入新的美术或音效资产
-- 提交前自查：core 是否引入平台 import、是否先查过并复用/照搬 CGC 已有结构与基础设施、平台侧代码是否按 CGC 布局放在 `forge` / `forgeclient`
+- 提交前自查：core 是否引入平台 import、是否先查过并复用/照搬 CGC 已有结构与基础设施、平台侧代码是否按 CGC 布局放在 `forge` / `forgeclient`、Mixin 是否按放置规则落位并登记到对应 mixin 配置
 
 任务完成后：
 - 说明更新内容
