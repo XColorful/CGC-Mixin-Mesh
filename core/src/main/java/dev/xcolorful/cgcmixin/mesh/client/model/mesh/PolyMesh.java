@@ -229,6 +229,20 @@ public final class PolyMesh implements IBedrockCube {
                         float red, float green, float blue, float alpha) {
         if (this.vertexCount == 0) return;
         if (this.owner != null && this.owner.isHiddenForNormalPass(this.boneName)) return;
+        if (this.translucent && MeshRenderContext.suppressesTranslucent()) return;
+        emit(pose, consumer, light, overlay, red, green, blue, alpha, false);
+    }
+
+    /**
+     * F09 半透明分层：仅写入半透明骨骼网格，由模型级半透明 pass 在 translucent 缓冲中调用。
+     * 隐藏组 / 排除 / 可见性由调用方 {@code PolyMeshModel} 在遍历时判定。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    public void compileTranslucent(PoseStack.Pose pose, VertexConsumer consumer,
+                                   int light, int overlay,
+                                   float red, float green, float blue, float alpha) {
+        if (this.vertexCount == 0 || !this.translucent) return;
         emit(pose, consumer, light, overlay, red, green, blue, alpha, false);
     }
 

@@ -1,6 +1,7 @@
 package dev.xcolorful.cgcmixin.mesh.client;
 
 import dev.xcolorful.cgcmixin.mesh.client.model.mesh.MeshGunModelType;
+import dev.xcolorful.cgcmixin.mesh.client.model.mesh.MeshTranslucentBatch;
 import dev.xcolorful.cgcmixin.mesh.client.util.MeshRenderStats;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
@@ -23,12 +24,20 @@ public class CgcmMeshClient {
     public static void onClientSetup() {
         MeshGunModelType.register();
         registerRenderStats();
+        registerTranslucentBatch();
     }
 
     @NeedHumanReview
     @PureAiGenerated
     private static void registerRenderStats() {
         CustomGun.getEventRegister().register(MeshRenderStats.get(), EventType.RENDER_FRAME_EVENT,
+                EventPriority.NORMAL, false);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private static void registerTranslucentBatch() {
+        CustomGun.getEventRegister().register(MeshTranslucentBatch.get(), EventType.RENDER_LEVEL_STAGE_EVENT,
                 EventPriority.NORMAL, false);
     }
 }
