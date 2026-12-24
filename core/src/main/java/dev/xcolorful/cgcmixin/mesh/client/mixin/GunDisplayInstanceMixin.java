@@ -39,8 +39,6 @@ public abstract class GunDisplayInstanceMixin {
     @Shadow
     private GunModelObject gunModelLod;
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(
             method = "resetCache",
             at = @At(
@@ -60,8 +58,6 @@ public abstract class GunDisplayInstanceMixin {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(
             method = "resetCache",
             at = @At(
@@ -83,8 +79,6 @@ public abstract class GunDisplayInstanceMixin {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private @Nullable GunModelObject cgcmmesh$createReplacement(GunDisplay display,
                                                                @Nullable ResourceLocation modelLocation) {
         IGunModelType declaredType = display.getGunModelType();

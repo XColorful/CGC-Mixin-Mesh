@@ -27,8 +27,6 @@ public final class ScopeMeshSupport {
     private ScopeMeshSupport() {
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void beginModelPartStencil(AttachmentModelObject attachment, @Nullable List<BedrockPart> path) {
         if (ClientRenderHelper.FirstPersonArmHelper.getFirstPersonArmCollector() == null) return;
         PolyMeshModel meshModel = resolveTarget(attachment, path);
@@ -37,8 +35,6 @@ public final class ScopeMeshSupport {
         meshModel.suppressStencilSubtree(leaf.name);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void endModelPartStencil(AttachmentModelObject attachment,
                                            PoseStack poseStack,
                                            @Nullable List<BedrockPart> path,
@@ -72,8 +68,6 @@ public final class ScopeMeshSupport {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static @Nullable PolyMeshModel resolveTarget(AttachmentModelObject attachment,
                                                          @Nullable List<BedrockPart> path) {
         if (attachment == null || path == null || path.isEmpty()) return null;

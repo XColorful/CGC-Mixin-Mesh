@@ -75,3 +75,14 @@
 - 静态检查：`core/src/main/java` 无 `net.minecraftforge.*` / `net.neoforged.*` / `org.bukkit.*` 等平台 import，无 `@Mod.*` / `@SubscribeEvent`；`@NeedHumanReview(todo` 为 `0` 处；未新增/修改美术、音频、语言等资源或依赖；未修改 `.claude/skills/ai-generation-convention/SKILL.md`。
 - jar 校验：包内平台类为 `forge/CgcmMeshForge`、`forgeclient/CgcmMeshForgeClient`、`forgeclient/init/ForgeClientSetup`，无已被删除的 `ForgeClientMeshConfig`。
 - 未验证项：与上文一致，仍未做客户端/专用服务端实机验证。
+
+## 补充自查：类级 `@PureAiGenerated` 覆盖方法级冗余注解清理
+
+> 依据 `.claude/skills/ai-generation-convention/SKILL.md` 的新规则：类上已有 `@PureAiGenerated` 时，类内方法不再重复添加 `@PureAiGenerated` / `@NeedHumanReview`。
+
+- **范围**：全仓库 `core/src/main/java` 与 `forge-compat/src/main/java`，扫描所有类级 `@PureAiGenerated` 的类。
+- **处理**：清理 23 个类内方法上重复的 AI 注解，共删除 286 行（涉及 `MeshClientConfig`、9 个客户端 Mixin、`AdditionalMagazineMeshRenderer`、`MeshAttachmentSupport`、`MeshGunModelObject`、`MeshGunModelType`、`MeshRenderContext`、`MeshRenderTypeTextures`、`MeshTranslucentBatch`、`PolyMesh`、`PolyMeshModel`、`ScopeMeshSupport`、`TranslucentMeshSupport`、`GeoMeshResource`、`MeshRenderStats`）；各文件的类级 `@NeedHumanReview` + `@PureAiGenerated` 保留，相关 import 仍被类级注解使用，无需删除。
+- **保留项**：`client/CgcmMeshClient` 类上没有类级 `@PureAiGenerated`，其方法级 `@NeedHumanReview` + `@PureAiGenerated` 按规则保留。
+- **核对结果**：类上已有 `@PureAiGenerated` 且方法上仍有 AI 注解的情况为 `0` 处；`@NeedHumanReview(todo = ...)` 仍为 `0` 处；未改动任何功能逻辑、资源或依赖。
+- **构建验证**：`JAVA_HOME="E:/Software/Minecraft/JDK/jdk-17" JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8" ./gradlew :forge-compat:compileJava :forge-compat:reobfJar --offline`，退出码 `0`，`BUILD SUCCESSFUL`（`12 actionable tasks: 8 executed, 4 up-to-date`）。
+- **未验证项**：同上，未做客户端/专用服务端实机验证；本次仅删除元注解，不改运行时行为。

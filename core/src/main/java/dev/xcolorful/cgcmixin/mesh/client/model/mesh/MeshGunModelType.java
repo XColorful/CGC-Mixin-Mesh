@@ -23,28 +23,20 @@ public final class MeshGunModelType implements IGunModelType {
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public String getTagName() {
         return TYPE_NAME;
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public String getCategoryName() {
         return TYPE_NAME;
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public @Nullable GunModelObject create(BedrockModel pojo) {
         return MeshGunModelObject.fromPojo(pojo);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void register() {
         GunModelType.registerGunModelType(INSTANCE);
         CgcmMesh.LOGGER.info("[cgcmmesh] Registered gun model type '{}'", TYPE_NAME);

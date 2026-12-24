@@ -38,8 +38,6 @@ public final class TranslucentMeshSupport {
     private TranslucentMeshSupport() {
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void renderModelTranslucent(ModelObject model,
                                               PoseStack poseStack,
                                               @Nullable ResourceLocation textureLocation,
@@ -64,8 +62,6 @@ public final class TranslucentMeshSupport {
         flushImmediate(bufferSource, translucentType);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void renderModelPartStencilTranslucent(AttachmentModelObject attachment,
                                                          PoseStack poseStack,
                                                          @Nullable List<BedrockPart> path,
@@ -96,8 +92,6 @@ public final class TranslucentMeshSupport {
         flushImmediate(bufferSource, translucentType);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static boolean canDeferFlush(@Nullable ItemDisplayContext transformType,
                                          MultiBufferSource.BufferSource bufferSource) {
         if (transformType == null || transformType.firstPerson()) return false;
@@ -113,8 +107,6 @@ public final class TranslucentMeshSupport {
     /**
      * 立即刷写半透明缓冲：复用 CGC 的 Iris / Oculus 兼容刷写，未接管时只刷写 translucent RenderType。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public static void flushImmediate(MultiBufferSource.BufferSource bufferSource, RenderType renderType) {
         if (!IrisCompat.endBatch(bufferSource)) {
             bufferSource.endBatch(renderType);

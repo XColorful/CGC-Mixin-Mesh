@@ -29,8 +29,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = ModelObject.class, remap = false)
 public abstract class ModelObjectRenderMixin {
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "render", at = @At("HEAD"))
     private void cgcmmesh$beginTranslucentContext(PoseStack matrixStack,
                                                   ItemDisplayContext transformType,
@@ -41,8 +39,6 @@ public abstract class ModelObjectRenderMixin {
         MeshRenderContext.enter(MeshRenderTypeTextures.textureLocationOf(renderType) != null);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "render", at = @At("RETURN"))
     private void cgcmmesh$renderTranslucentLayer(PoseStack matrixStack,
                                                  ItemDisplayContext transformType,

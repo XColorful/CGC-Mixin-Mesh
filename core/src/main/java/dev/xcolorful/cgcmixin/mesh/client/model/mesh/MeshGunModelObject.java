@@ -24,8 +24,6 @@ public class MeshGunModelObject extends GunModelObject {
         super(pojo);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static @Nullable MeshGunModelObject fromPojo(BedrockModel pojo) {
         if (pojo == null) return null;
         MeshGunModelObject instance = new MeshGunModelObject(pojo);
@@ -34,16 +32,12 @@ public class MeshGunModelObject extends GunModelObject {
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public boolean resetCache() {
         if (!super.resetCache()) return false;
         this.polyMeshModel = loadPolyMesh();
         return true;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private @Nullable PolyMeshModel loadPolyMesh() {
         @Nullable var modelLocation = GeoMeshResource.findModelLocation(this.getPojo());
         if (modelLocation == null) {
@@ -66,14 +60,10 @@ public class MeshGunModelObject extends GunModelObject {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public boolean hasMeshData() {
         return this.polyMeshModel != null && this.polyMeshModel.hasAnyMesh();
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public @Nullable PolyMeshModel getPolyMeshModel() {
         return this.polyMeshModel;
     }

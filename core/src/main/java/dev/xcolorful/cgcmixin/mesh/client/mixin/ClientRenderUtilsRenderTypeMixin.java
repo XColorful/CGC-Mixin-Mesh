@@ -20,48 +20,36 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = ClientRenderUtils.RenderType_.class, remap = false)
 public abstract class ClientRenderUtilsRenderTypeMixin {
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "entityCutout", at = @At("RETURN"))
     private static void cgcmmesh$recordEntityCutout(ResourceLocation textureLocation,
                                                     CallbackInfoReturnable<RenderType> cir) {
         MeshRenderTypeTextures.record(cir.getReturnValue(), textureLocation);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "entitySolid", at = @At("RETURN"))
     private static void cgcmmesh$recordEntitySolid(ResourceLocation textureLocation,
                                                    CallbackInfoReturnable<RenderType> cir) {
         MeshRenderTypeTextures.record(cir.getReturnValue(), textureLocation);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "entityTranslucent", at = @At("RETURN"))
     private static void cgcmmesh$recordEntityTranslucent(ResourceLocation textureLocation,
                                                          CallbackInfoReturnable<RenderType> cir) {
         MeshRenderTypeTextures.record(cir.getReturnValue(), textureLocation);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "entityTranslucentCull", at = @At("RETURN"))
     private static void cgcmmesh$recordEntityTranslucentCull(ResourceLocation textureLocation,
                                                              CallbackInfoReturnable<RenderType> cir) {
         MeshRenderTypeTextures.record(cir.getReturnValue(), textureLocation);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "itemEntityTranslucentCull", at = @At("RETURN"))
     private static void cgcmmesh$recordItemEntityTranslucentCull(ResourceLocation textureLocation,
                                                                  CallbackInfoReturnable<RenderType> cir) {
         MeshRenderTypeTextures.record(cir.getReturnValue(), textureLocation);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "energySwirl", at = @At("RETURN"))
     private static void cgcmmesh$recordEnergySwirl(ResourceLocation textureLocation,
                                                    float offsetX, float offsetY,

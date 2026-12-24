@@ -24,8 +24,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = _GunLoader.class, remap = false)
 public abstract class GunLoaderMixin {
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "renderAdditionalMagazine", at = @At("RETURN"), cancellable = true)
     private static void cgcmmesh$wrapAdditionalMagazineRenderer(GunModelObject gunModel,
                                                                 BedrockPart bedrockPart,

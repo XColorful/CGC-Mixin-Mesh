@@ -69,8 +69,6 @@ public final class PolyMeshModel {
         parse(rootGeometry(rawJson));
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static @Nullable JsonObject rootGeometry(JsonObject rawJson) {
         if (!rawJson.has(BedrockModelTag.GEOMETRY_MODEL)) return null;
         JsonArray geometries = rawJson.getAsJsonArray(BedrockModelTag.GEOMETRY_MODEL);
@@ -80,8 +78,6 @@ public final class PolyMeshModel {
         return first.getAsJsonObject();
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void parse(JsonObject geometry) {
         if (geometry == null) return;
         JsonObject description = geometry.has(_GeometryModelTag.DESCRIPTION)
@@ -125,8 +121,6 @@ public final class PolyMeshModel {
      * 把解析出的网格挂到模型骨骼树上，并建立祖先 / 发光 / 隐藏组索引。
      * 同一模型重复 resetCache 时会随 BedrockPart 树一同重建，不会叠加到旧节点。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void attach(Collection<BedrockPart> roots) {
         partByName.clear();
         meshAncestorBones.clear();
@@ -163,8 +157,6 @@ public final class PolyMeshModel {
         autoDetectHiddenGroups();
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void indexParts(BedrockPart part, IdentityHashMap<BedrockPart, Boolean> visited) {
         if (part == null || visited.put(part, Boolean.TRUE) != null) return;
         if (part.name != null) {
@@ -175,16 +167,12 @@ public final class PolyMeshModel {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void collectAncestors(BedrockPart part) {
         for (BedrockPart current = part; current != null; current = current.getParent()) {
             if (current.name != null) meshAncestorBones.add(current.name);
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void propagateIllumination(BedrockPart part, boolean parentIlluminated) {
         if (part == null) return;
         boolean illuminated = parentIlluminated
@@ -198,8 +186,6 @@ public final class PolyMeshModel {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void autoDetectHiddenGroups() {
         Set<String> ocular = new LinkedHashSet<>();
         Set<String> ocularRing = new LinkedHashSet<>();
@@ -218,8 +204,6 @@ public final class PolyMeshModel {
         setDivisionSubtrees(division);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static boolean isOcularRoot(String name) {
         if (NodeName.OCULAR.matches(name) || NodeName.OCULAR_SIGHT.matches(name) || NodeName.OCULAR_SCOPE.matches(name)) {
             return true;
@@ -239,8 +223,6 @@ public final class PolyMeshModel {
         return false;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static boolean isDivisionRoot(String name) {
         if (NodeName.DIVISION.matches(name)) return true;
         String divisionSuffix = NodeName.Prefix.DIVISION.getStrippedIfMatches(name);
@@ -250,8 +232,6 @@ public final class PolyMeshModel {
         return false;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static boolean isNumericSuffix(String suffix) {
         if (suffix.isEmpty()) return false;
         for (int i = 0; i < suffix.length(); i++) {
@@ -263,32 +243,22 @@ public final class PolyMeshModel {
 
     // --------Query--------
 
-    @NeedHumanReview
-    @PureAiGenerated
     public boolean hasAnyMesh() {
         return !meshMap.isEmpty();
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public boolean hasTranslucentMeshes() {
         return !translucentBones.isEmpty();
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public Set<String> getTranslucentBones() {
         return Collections.unmodifiableSet(translucentBones);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public Set<String> getIlluminatedBones() {
         return Collections.unmodifiableSet(illuminatedBones);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public boolean isIlluminatedBone(String boneName) {
         return boneName != null && illuminatedBones.contains(boneName);
     }
@@ -297,8 +267,6 @@ public final class PolyMeshModel {
      * 正常渲染路径（CGC {@code BedrockPart.compile}）是否应跳过该骨骼的网格。
      * 子树渲染与模板渲染会直接调用 {@link PolyMesh#compileAlways}，不经过此过滤。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     boolean isHiddenForNormalPass(String boneName) {
         if (boneName == null) return false;
         if (suppressedStencilBones.contains(boneName)) return true;
@@ -313,16 +281,12 @@ public final class PolyMeshModel {
      * CGC 瞄具模板路径把目标部件交给 {@link #renderSubtreeForStencil} 发射网格时，
      * 暂时屏蔽普通编译路径对目标子树的重复发射，调用方的 {@code part.render} 只绘制 cube。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void suppressStencilSubtree(String rootBoneName) {
         suppressedStencilBones.clear();
         BedrockPart bone = findBone(rootBoneName);
         if (bone != null) collectSubtreeBones(bone, suppressedStencilBones);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public void clearSuppressedStencilSubtree() {
         suppressedStencilBones.clear();
     }
@@ -330,8 +294,6 @@ public final class PolyMeshModel {
     /**
      * 是否为瞄具模板分组根节点（ocular / ocular_ring / division）。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public boolean isScopeStencilGroupRoot(String boneName) {
         if (boneName == null) return false;
         return NodeName.OCULAR_RING.matches(boneName) || isOcularRoot(boneName) || isDivisionRoot(boneName);
@@ -339,8 +301,6 @@ public final class PolyMeshModel {
 
     // --------Subtree exclusion--------
 
-    @NeedHumanReview
-    @PureAiGenerated
     public void setExcludeSubtree(String rootBoneName) {
         if (rootBoneName == null) {
             clearExcludeSubtree();
@@ -353,8 +313,6 @@ public final class PolyMeshModel {
         if (bone != null) collectSubtreeBones(bone, excludedBones);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public void addExcludeSubtree(String rootBoneName) {
         if (rootBoneName == null) return;
         BedrockPart bone = findBone(rootBoneName);
@@ -364,8 +322,6 @@ public final class PolyMeshModel {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public void clearExcludeSubtree() {
         excludeSubtreeRoot = null;
         excludedBones.clear();
@@ -373,28 +329,20 @@ public final class PolyMeshModel {
 
     // --------Hidden groups (ocular / ocular_ring / division)--------
 
-    @NeedHumanReview
-    @PureAiGenerated
     public void setOcularSubtrees(Collection<String> rootBoneNames) {
         collectSubtrees(rootBoneNames, ocularBones);
         if (rootBoneNames != null) specialRootBones.addAll(rootBoneNames);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public void setOcularRingSubtrees(Collection<String> rootBoneNames) {
         collectSubtrees(rootBoneNames, ocularRingBones);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public void setDivisionSubtrees(Collection<String> rootBoneNames) {
         collectSubtrees(rootBoneNames, divisionBones);
         if (rootBoneNames != null) specialRootBones.addAll(rootBoneNames);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void collectSubtrees(Collection<String> rootBoneNames, Set<String> result) {
         result.clear();
         if (rootBoneNames == null) return;
@@ -404,8 +352,6 @@ public final class PolyMeshModel {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void collectSubtreeBones(BedrockPart bone, Set<String> result) {
         if (bone == null) return;
         if (bone.name != null) result.add(bone.name);
@@ -414,14 +360,10 @@ public final class PolyMeshModel {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public void setOcularBonesHidden(boolean hidden) {
         this.ocularBonesHidden = hidden;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public void setOcularRingBonesHidden(boolean hidden) {
         this.ocularRingBonesHidden = hidden;
     }
@@ -434,8 +376,6 @@ public final class PolyMeshModel {
      * 避免与之后的 {@link #renderMagazineSubtrees} 重复绘制；网格仍随原 functional 渲染器
      * 的定位与可见性时序执行，不改动 cube 几何与换弹动画。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void beginMagazineMeshSuppression(BedrockPart additionalRoot) {
         suppressedMagazineBones.clear();
         if (additionalRoot != null) {
@@ -447,8 +387,6 @@ public final class PolyMeshModel {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public void endMagazineMeshSuppression() {
         suppressedMagazineBones.clear();
     }
@@ -459,8 +397,6 @@ public final class PolyMeshModel {
      * 与原功能渲染器一致：根骨骼不再重复施加自身变换，子骨骼按树逐级施加。
      * 半透明骨骼在普通编译被抑制时留给模型级半透明 pass，不在该普通消费中发射。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void renderMagazineSubtrees(BedrockPart additionalRoot,
                                        PoseStack poseStack, VertexConsumer consumer,
                                        int light, int overlay,
@@ -469,8 +405,6 @@ public final class PolyMeshModel {
                 red, green, blue, alpha, false);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void renderMagazineSubtrees(BedrockPart additionalRoot,
                                         PoseStack poseStack, VertexConsumer consumer,
                                         int light, int overlay,
@@ -493,8 +427,6 @@ public final class PolyMeshModel {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void renderMagazineBones(BedrockPart bone, PoseStack poseStack, VertexConsumer consumer,
                                      int light, int overlay,
                                      float red, float green, float blue, float alpha,
@@ -528,8 +460,6 @@ public final class PolyMeshModel {
      * 在附加弹匣可见时把 {@code additional_magazine} 与 {@code magazine} 副本的半透明网格
      * 绘制到附加弹匣动画姿态下（F08）。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void renderModelTranslucent(Collection<BedrockPart> roots,
                                        PoseStack poseStack, VertexConsumer consumer,
                                        int light, int overlay,
@@ -543,8 +473,6 @@ public final class PolyMeshModel {
                 red, green, blue, alpha);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void renderAdditionalMagazineTranslucent(PoseStack modelPoseStack,
                                                      VertexConsumer consumer,
                                                      int light, int overlay,
@@ -580,8 +508,6 @@ public final class PolyMeshModel {
      *     <li>半透明 pass：仅发射半透明骨骼网格</li>
      * </ul>
      */
-    @NeedHumanReview
-    @PureAiGenerated
     private void compileMeshes(BedrockPart bone, String name, PoseStack poseStack, VertexConsumer consumer,
                                int light, int overlay,
                                float red, float green, float blue, float alpha,
@@ -607,8 +533,6 @@ public final class PolyMeshModel {
      * 按 CGC 骨骼可见性 / 排除 / 隐藏组规则，把指定骨骼子树的网格写入传入的 VertexConsumer。
      * 适用于弹匣等功能渲染器直接写入顶点（poseStack 位于子树根骨骼的父空间）。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void renderSubtreeDirect(String rootBoneName, PoseStack poseStack, VertexConsumer consumer,
                                     int light, int overlay) {
         BedrockPart bone = findBone(rootBoneName);
@@ -617,8 +541,6 @@ public final class PolyMeshModel {
                 1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public void renderSubtreeDirect(String rootBoneName, PoseStack poseStack, VertexConsumer consumer,
                                     int light, int overlay,
                                     float red, float green, float blue, float alpha) {
@@ -627,8 +549,6 @@ public final class PolyMeshModel {
         renderBonesNormal(bone, poseStack, consumer, light, overlay, red, green, blue, alpha);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void renderBonesNormal(BedrockPart bone, PoseStack poseStack, VertexConsumer consumer,
                                    int light, int overlay,
                                    float red, float green, float blue, float alpha) {
@@ -636,8 +556,6 @@ public final class PolyMeshModel {
                 red, green, blue, alpha, false, true, true, false);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void renderBonesNormal(BedrockPart bone, PoseStack poseStack, VertexConsumer consumer,
                                    int light, int overlay,
                                    float red, float green, float blue, float alpha,
@@ -671,8 +589,6 @@ public final class PolyMeshModel {
      * 只发射非半透明网格；半透明网格由 {@link #renderSubtreeForStencilTranslucent} 在同样模板状态下发射。
      * poseStack 需已应用目标骨骼父级的变换，目标骨骼自身变换由本方法施加（与 CGC {@code BedrockPart.render} 一致）。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void renderSubtreeForStencil(String rootBoneName, PoseStack poseStack, VertexConsumer consumer,
                                         int light, int overlay) {
         BedrockPart bone = findBone(rootBoneName);
@@ -684,8 +600,6 @@ public final class PolyMeshModel {
     /**
      * 瞄具模板用半透明子树渲染：遍历规则与 {@link #renderSubtreeForStencil} 一致，仅发射半透明网格。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void renderSubtreeForStencilTranslucent(String rootBoneName,
                                                    PoseStack poseStack, VertexConsumer consumer,
                                                    int light, int overlay,
@@ -696,8 +610,6 @@ public final class PolyMeshModel {
                 red, green, blue, alpha);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void renderBonesForStencil(BedrockPart bone, PoseStack poseStack, VertexConsumer consumer,
                                        int light, int overlay, boolean isTop, boolean translucentPass,
                                        float red, float green, float blue, float alpha) {
@@ -723,8 +635,6 @@ public final class PolyMeshModel {
     /**
      * 骨骼空间渲染：poseStack 已包含目标骨骼自身变换（与 CGC 方块编译状态一致），输出双面网格。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void renderSubtreeInBoneSpace(String rootBoneName, PoseStack poseStack, VertexConsumer consumer,
                                          int light, int overlay,
                                          float red, float green, float blue, float alpha) {
@@ -733,8 +643,6 @@ public final class PolyMeshModel {
         renderBonesInBoneSpace(bone, poseStack, consumer, light, overlay, red, green, blue, alpha, true);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void renderBonesInBoneSpace(BedrockPart bone, PoseStack poseStack, VertexConsumer consumer,
                                         int light, int overlay,
                                         float red, float green, float blue, float alpha,
@@ -768,8 +676,6 @@ public final class PolyMeshModel {
      * 计算指定骨骼子树网格在目标骨骼局部空间中的包围范围（像素单位）。
      * 不包含目标骨骼自身变换，跳过子树内嵌套的其他特殊组根；没有网格时返回 null。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public @Nullable float[] computeSubtreeBoundsInBoneSpace(String rootBoneName) {
         BedrockPart bone = findBone(rootBoneName);
         if (bone == null) return null;
@@ -781,8 +687,6 @@ public final class PolyMeshModel {
         return bounds[0] > bounds[3] ? null : bounds;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void collectBounds(BedrockPart bone, PoseStack poseStack, float[] bounds, boolean isTop) {
         if (bone == null) return;
         String name = bone.name;
@@ -806,15 +710,11 @@ public final class PolyMeshModel {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public boolean hasMeshInSubtree(String boneName) {
         BedrockPart bone = findBone(boneName);
         return bone != null && hasMeshInSubtreeInternal(bone);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private boolean hasMeshInSubtreeInternal(BedrockPart bone) {
         if (bone == null) return false;
         if (bone.name != null && meshMap.containsKey(bone.name)) return true;
@@ -824,14 +724,10 @@ public final class PolyMeshModel {
         return false;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private @Nullable BedrockPart findBone(String name) {
         return name == null ? null : partByName.get(name);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private boolean isIlluminatedPart(BedrockPart part) {
         if (part == null) return false;
         return part.illuminated || (part.name != null && illuminatedBones.contains(part.name));

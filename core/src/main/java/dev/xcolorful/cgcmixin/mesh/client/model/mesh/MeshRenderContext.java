@@ -20,8 +20,6 @@ public final class MeshRenderContext {
     private MeshRenderContext() {
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void enter(boolean suppressTranslucent) {
         if (depth >= stack.length) {
             boolean[] expanded = new boolean[stack.length * 2];
@@ -31,14 +29,10 @@ public final class MeshRenderContext {
         stack[depth++] = suppressTranslucent;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void exit() {
         if (depth > 0) depth--;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static boolean suppressesTranslucent() {
         return depth > 0 && stack[depth - 1];
     }

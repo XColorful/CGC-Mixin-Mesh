@@ -27,8 +27,6 @@ public abstract class BakedMeshMixin {
     private static final String BAKE_DESCRIPTOR =
             "bake(Lcom/mojang/blaze3d/vertex/VertexFormat$Mode;Lcom/mojang/blaze3d/vertex/VertexFormat;IZLjava/util/function/Consumer;)Ldev/xcolorful/customgun/client/model/bake/BakedMesh;";
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = BAKE_DESCRIPTOR, at = @At("HEAD"))
     private static void cgcmmesh$beginBake(VertexFormat.Mode mode,
                                            VertexFormat format,
@@ -39,8 +37,6 @@ public abstract class BakedMeshMixin {
         MeshRenderStats.enterBake();
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = BAKE_DESCRIPTOR, at = @At("RETURN"))
     private static void cgcmmesh$endBake(VertexFormat.Mode mode,
                                          VertexFormat format,

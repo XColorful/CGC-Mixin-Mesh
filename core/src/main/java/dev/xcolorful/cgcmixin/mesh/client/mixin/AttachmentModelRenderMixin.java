@@ -32,8 +32,6 @@ import java.util.List;
 @Mixin(value = _AttachmentModelRender.class, remap = false)
 public abstract class AttachmentModelRenderMixin {
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "renderModelPart", at = @At("HEAD"))
     private static void cgcmmesh$beginScopeStencil(AttachmentModelObject _this,
                                                    PoseStack poseStack,
@@ -46,8 +44,6 @@ public abstract class AttachmentModelRenderMixin {
         ScopeMeshSupport.beginModelPartStencil(_this, path);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "renderModelPart", at = @At("RETURN"))
     private static void cgcmmesh$endScopeStencil(AttachmentModelObject _this,
                                                  PoseStack poseStack,

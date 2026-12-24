@@ -32,8 +32,6 @@ public final class MeshClientConfig {
     private MeshClientConfig() {
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void init() {
         IModConfigSpecBuilder builder = CustomGun.getModConfigSpecBuilder();
         builder.startBuild(ClientModConfigTag.shaders_path);
@@ -51,8 +49,6 @@ public final class MeshClientConfig {
     /**
      * 光影下网格是否投射阴影；配置未加载或读取失败时按默认值 {@code false} 处理。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public static boolean renderMeshShadows() {
         try {
             return RENDER_MESH_SHADOWS != null && RENDER_MESH_SHADOWS.get();
@@ -64,8 +60,6 @@ public final class MeshClientConfig {
     /**
      * 是否输出周期性渲染统计；配置未加载或读取失败时安全返回 {@code false}。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public static boolean debugStats() {
         try {
             return DEBUG_STATS != null && DEBUG_STATS.get();
@@ -78,8 +72,6 @@ public final class MeshClientConfig {
      * 当前是否处于光影阴影 pass 且配置要求跳过网格阴影。
      * 配置读取失败时返回 {@code false}，保持原有渲染行为。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public static boolean skipMeshInThisShadowPass() {
         try {
             if (RENDER_MESH_SHADOWS == null || RENDER_MESH_SHADOWS.get()) return false;

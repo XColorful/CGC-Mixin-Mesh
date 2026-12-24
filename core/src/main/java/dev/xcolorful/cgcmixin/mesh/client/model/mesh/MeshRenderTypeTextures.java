@@ -27,16 +27,12 @@ public final class MeshRenderTypeTextures {
     private MeshRenderTypeTextures() {
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void record(@Nullable RenderType renderType,
                               @Nullable ResourceLocation textureLocation) {
         if (renderType == null || textureLocation == null) return;
         TEXTURE_LOCATIONS.put(renderType, textureLocation);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static @Nullable ResourceLocation textureLocationOf(@Nullable RenderType renderType) {
         if (renderType == null) return null;
         return TEXTURE_LOCATIONS.get(renderType);

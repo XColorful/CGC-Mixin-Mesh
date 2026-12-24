@@ -31,8 +31,6 @@ public abstract class ClientAmmoIndexInstanceMixin {
     @Shadow
     private AmmoModelObject ammoShellModel;
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(
             method = "resetCache",
             at = @At(
@@ -50,8 +48,6 @@ public abstract class ClientAmmoIndexInstanceMixin {
         MeshAttachmentSupport.attachPolyMesh(this.ammoModel, display.getModelLocation(), "ammo model");
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(
             method = "resetCache",
             at = @At(
@@ -71,8 +67,6 @@ public abstract class ClientAmmoIndexInstanceMixin {
         MeshAttachmentSupport.attachPolyMesh(this.ammoEntityModel, entityDisplay.getModelLocation(), "ammo entity model");
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(
             method = "resetCache",
             at = @At(

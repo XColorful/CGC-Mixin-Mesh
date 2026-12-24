@@ -37,8 +37,6 @@ public final class GeoMeshResource {
     private GeoMeshResource() {
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static boolean containsPolyMesh(@Nullable ResourceLocation modelLocation) {
         if (modelLocation == null) return false;
         for (String folder : MODEL_FOLDERS) {
@@ -59,8 +57,6 @@ public final class GeoMeshResource {
         return false;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static @Nullable JsonObject loadRaw(@Nullable ResourceLocation modelLocation) {
         if (modelLocation == null) return null;
         for (String folder : MODEL_FOLDERS) {
@@ -88,8 +84,6 @@ public final class GeoMeshResource {
     /**
      * 通过 BedrockModel 实例反查 CGC 资源管理器中的模型位置；仅用于显式 {@code mesh} 模型类型创建时定位原始 JSON。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public static @Nullable ResourceLocation findModelLocation(@Nullable BedrockModel bedrockModel) {
         if (bedrockModel == null) return null;
         for (var entry : ClientResourceApi.getAllBedrockModel()) {
@@ -98,8 +92,6 @@ public final class GeoMeshResource {
         return null;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static @Nullable ResourceLocation toResourceLocation(ResourceLocation modelLocation,
                                                                  String folder) {
         return CustomGun.getMcRegistry().createResourceLocation(

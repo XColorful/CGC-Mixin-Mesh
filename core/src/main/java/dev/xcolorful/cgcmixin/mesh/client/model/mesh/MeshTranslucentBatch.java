@@ -36,14 +36,10 @@ public final class MeshTranslucentBatch implements IEventHandler {
     private MeshTranslucentBatch() {
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static MeshTranslucentBatch get() {
         return INSTANCE;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void markPending(@Nullable ResourceLocation textureLocation) {
         if (textureLocation != null) {
             PENDING_TEXTURE_LOCATIONS.add(textureLocation);
@@ -51,15 +47,11 @@ public final class MeshTranslucentBatch implements IEventHandler {
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public String getEventHandlerName() {
         return this.getClass().getName();
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public void handleEvent(EventType eventType, IEvent event) {
         if (eventType != EventType.RENDER_LEVEL_STAGE_EVENT) {
             onReceiveWrongEvent(eventType);
@@ -71,8 +63,6 @@ public final class MeshTranslucentBatch implements IEventHandler {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static void flush() {
         if (PENDING_TEXTURE_LOCATIONS.isEmpty()) return;
         List<ResourceLocation> textureLocations = new ArrayList<>(PENDING_TEXTURE_LOCATIONS);
