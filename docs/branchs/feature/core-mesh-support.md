@@ -17,7 +17,7 @@
 - 运行时验证：**未执行**。未启动游戏 / 专用服务端，未做日志检查与游戏内测试；所有手动项见 `TESTING.md`，均未勾选。
 - 新增 AI 标记：F01 `@PureAiGenerated` 55 处 / `@NeedHumanReview` 55 处；F02 `@PureAiGenerated` 20 处 / `@NeedHumanReview` 20 处；合计 75 / 75（统计范围 `e0522a0..104cc76`，仅统计新增代码行，不包含对已有入口方法的最小修补）
 - 平台 API 使用：新增 `FMLClientSetupEvent` 注册（`forgeclient/CgcmMeshForgeClient`）用于在 CGC 资源加载前注册模型类型；`FMLJavaModLoadingContext` 改为构造参数注入（与 CGC-Mixin-Addon 一致）；模型资源读取使用原版 `Minecraft#getResourceManager`、`ResourceLocation` 创建复用 CGC `IMcRegistry#createResourceLocation`
-- 推送状态：未推送；未创建 PR
+- 推送状态：已推送 `origin/feature/core-mesh-support`；PR https://github.com/XColorful/CGC-Mixin-Mesh/pull/1（待审查）
 
 ## 提交记录
 
