@@ -27,8 +27,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = StaticBake.class, remap = false)
 public abstract class StaticBakeMixin {
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "eligible", at = @At("RETURN"), cancellable = true)
     private static void cgcmmesh$skipBakeInMeshShadowPass(CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ() && MeshClientConfig.skipMeshInThisShadowPass()) {
@@ -36,8 +34,6 @@ public abstract class StaticBakeMixin {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "drawMesh", at = @At("RETURN"))
     private static void cgcmmesh$countMeshVboDraw(BakedMesh mesh,
                                                  RenderType renderType,

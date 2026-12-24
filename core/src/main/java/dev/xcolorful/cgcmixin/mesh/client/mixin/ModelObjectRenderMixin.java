@@ -8,7 +8,6 @@ import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.customgun.client.model.ModelObject;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,8 +29,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(value = ModelObject.class, remap = false)
 public abstract class ModelObjectRenderMixin {
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "render", at = @At("HEAD"))
     private void cgcmmesh$beginTranslucentContext(PoseStack matrixStack,
                                                   ItemDisplayContext transformType,
@@ -39,11 +36,9 @@ public abstract class ModelObjectRenderMixin {
                                                   int light, int overlay,
                                                   float red, float green, float blue, float alpha,
                                                   CallbackInfo ci) {
-        MeshRenderContext.enter(MeshRenderTypeTextures.textureOf(renderType) != null);
+        MeshRenderContext.enter(MeshRenderTypeTextures.textureLocationOf(renderType) != null);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(method = "render", at = @At("RETURN"))
     private void cgcmmesh$renderTranslucentLayer(PoseStack matrixStack,
                                                  ItemDisplayContext transformType,
@@ -51,10 +46,10 @@ public abstract class ModelObjectRenderMixin {
                                                  int light, int overlay,
                                                  float red, float green, float blue, float alpha,
                                                  CallbackInfo ci) {
-        ResourceLocation texture = MeshRenderTypeTextures.textureOf(renderType);
+        var textureLocation = MeshRenderTypeTextures.textureLocationOf(renderType);
         MeshRenderContext.exit();
         TranslucentMeshSupport.renderModelTranslucent((ModelObject) (Object) this,
-                matrixStack, texture, transformType, light, overlay,
+                matrixStack, textureLocation, transformType, light, overlay,
                 red, green, blue, alpha);
     }
 }

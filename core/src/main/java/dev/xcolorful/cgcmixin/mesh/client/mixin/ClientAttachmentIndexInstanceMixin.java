@@ -31,8 +31,6 @@ public abstract class ClientAttachmentIndexInstanceMixin {
     @Shadow
     private AttachmentModelObject attachmentModelLod;
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(
             method = "resetCache",
             at = @At(
@@ -50,8 +48,6 @@ public abstract class ClientAttachmentIndexInstanceMixin {
         MeshAttachmentSupport.attachPolyMesh(this.attachmentModel, display.getModelLocation());
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     @Inject(
             method = "resetCache",
             at = @At(

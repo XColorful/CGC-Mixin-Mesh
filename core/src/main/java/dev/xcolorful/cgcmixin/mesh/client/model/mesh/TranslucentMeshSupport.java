@@ -38,40 +38,36 @@ public final class TranslucentMeshSupport {
     private TranslucentMeshSupport() {
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void renderModelTranslucent(ModelObject model,
                                               PoseStack poseStack,
-                                              @Nullable ResourceLocation texture,
+                                              @Nullable ResourceLocation textureLocation,
                                               @Nullable ItemDisplayContext transformType,
                                               int light, int overlay,
                                               float red, float green, float blue, float alpha) {
-        if (model == null || texture == null) return;
+        if (model == null || textureLocation == null) return;
         if (ClientRenderHelper.FirstPersonArmHelper.getFirstPersonArmCollector() == null) return;
         PolyMeshModel meshModel = MeshAttachmentSupport.getPolyMeshModel(model);
         if (meshModel == null || !meshModel.hasTranslucentMeshes()) return;
 
         MultiBufferSource.BufferSource bufferSource = ClientRenderHelper.GL.getModelBufferSource();
-        RenderType translucentType = ClientRenderUtils.RenderType_.entityTranslucentCull(texture);
+        RenderType translucentType = ClientRenderUtils.RenderType_.entityTranslucentCull(textureLocation);
         VertexConsumer consumer = bufferSource.getBuffer(translucentType);
         meshModel.renderModelTranslucent(model.getShouldRender(), poseStack, consumer, light, overlay,
                 red, green, blue, alpha);
 
         if (canDeferFlush(transformType, bufferSource)) {
-            MeshTranslucentBatch.markPending(texture);
+            MeshTranslucentBatch.markPending(textureLocation);
             return;
         }
         flushImmediate(bufferSource, translucentType);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void renderModelPartStencilTranslucent(AttachmentModelObject attachment,
                                                          PoseStack poseStack,
                                                          @Nullable List<BedrockPart> path,
-                                                         @Nullable ResourceLocation texture,
+                                                         @Nullable ResourceLocation textureLocation,
                                                          int light, int overlay) {
-        if (attachment == null || path == null || path.isEmpty() || texture == null) return;
+        if (attachment == null || path == null || path.isEmpty() || textureLocation == null) return;
         if (ClientRenderHelper.FirstPersonArmHelper.getFirstPersonArmCollector() == null) return;
         PolyMeshModel meshModel = MeshAttachmentSupport.getAttachmentPolyMeshModel(attachment);
         if (meshModel == null || !meshModel.hasTranslucentMeshes()) return;
@@ -79,7 +75,7 @@ public final class TranslucentMeshSupport {
         if (leaf == null || leaf.name == null || !meshModel.hasMeshInSubtree(leaf.name)) return;
 
         MultiBufferSource.BufferSource bufferSource = ClientRenderHelper.GL.getModelBufferSource();
-        RenderType translucentType = ClientRenderUtils.RenderType_.entityTranslucentCull(texture);
+        RenderType translucentType = ClientRenderUtils.RenderType_.entityTranslucentCull(textureLocation);
         VertexConsumer consumer = bufferSource.getBuffer(translucentType);
 
         poseStack.pushPose();
@@ -96,8 +92,6 @@ public final class TranslucentMeshSupport {
         flushImmediate(bufferSource, translucentType);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static boolean canDeferFlush(@Nullable ItemDisplayContext transformType,
                                          MultiBufferSource.BufferSource bufferSource) {
         if (transformType == null || transformType.firstPerson()) return false;
@@ -113,8 +107,6 @@ public final class TranslucentMeshSupport {
     /**
      * 立即刷写半透明缓冲：复用 CGC 的 Iris / Oculus 兼容刷写，未接管时只刷写 translucent RenderType。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public static void flushImmediate(MultiBufferSource.BufferSource bufferSource, RenderType renderType) {
         if (!IrisCompat.endBatch(bufferSource)) {
             bufferSource.endBatch(renderType);

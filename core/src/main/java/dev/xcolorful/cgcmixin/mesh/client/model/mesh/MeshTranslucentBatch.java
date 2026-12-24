@@ -10,6 +10,7 @@ import dev.xcolorful.customgun.core.api.event.IEventHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -30,35 +31,27 @@ public final class MeshTranslucentBatch implements IEventHandler {
 
     private static final MeshTranslucentBatch INSTANCE = new MeshTranslucentBatch();
 
-    private static final Set<ResourceLocation> PENDING = new HashSet<>();
+    private static final Set<ResourceLocation> PENDING_TEXTURE_LOCATIONS = new HashSet<>();
 
     private MeshTranslucentBatch() {
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static MeshTranslucentBatch get() {
         return INSTANCE;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
-    public static void markPending(ResourceLocation texture) {
-        if (texture != null) {
-            PENDING.add(texture);
+    public static void markPending(@Nullable ResourceLocation textureLocation) {
+        if (textureLocation != null) {
+            PENDING_TEXTURE_LOCATIONS.add(textureLocation);
         }
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public String getEventHandlerName() {
         return this.getClass().getName();
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public void handleEvent(EventType eventType, IEvent event) {
         if (eventType != EventType.RENDER_LEVEL_STAGE_EVENT) {
             onReceiveWrongEvent(eventType);
@@ -70,16 +63,14 @@ public final class MeshTranslucentBatch implements IEventHandler {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static void flush() {
-        if (PENDING.isEmpty()) return;
-        List<ResourceLocation> textures = new ArrayList<>(PENDING);
-        PENDING.clear();
+        if (PENDING_TEXTURE_LOCATIONS.isEmpty()) return;
+        List<ResourceLocation> textureLocations = new ArrayList<>(PENDING_TEXTURE_LOCATIONS);
+        PENDING_TEXTURE_LOCATIONS.clear();
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        for (int i = 0; i < textures.size(); i++) {
+        for (var textureLocation : textureLocations) {
             bufferSource.endBatch(dev.xcolorful.customgun.client.util.ClientRenderUtils.RenderType_
-                    .entityTranslucentCull(textures.get(i)));
+                    .entityTranslucentCull(textureLocation));
         }
     }
 }

@@ -9,6 +9,7 @@ import dev.xcolorful.cgcmixin.mesh.client.config.MeshClientConfig;
 import dev.xcolorful.cgcmixin.mesh.client.util.MeshRenderStats;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
+import dev.xcolorful.cgcmixin.mesh.core.api.resource.assets.model.bedrock.geometry.PolyMeshTag;
 import dev.xcolorful.customgun.client.api.model.bedrock.IBedrockCube;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -43,12 +44,12 @@ public final class PolyMesh implements IBedrockCube {
 
     public PolyMesh(JsonObject meshObj, float texWidth, float texHeight,
                     float pivotX, float pivotY, float pivotZ) {
-        boolean normalizedUvs = meshObj.has("normalized_uvs") && meshObj.get("normalized_uvs").getAsBoolean();
-        float[][] positions = parse2DArray(meshObj.getAsJsonArray("positions"), 3);
+        boolean normalizedUvs = meshObj.has(PolyMeshTag.NORMALIZED_UVS) && meshObj.get(PolyMeshTag.NORMALIZED_UVS).getAsBoolean();
+        float[][] positions = parse2DArray(meshObj.getAsJsonArray(PolyMeshTag.POSITIONS), 3);
         // 强制平面着色，normals 仍按格式解析以保持输入校验一致
-        parse2DArray(meshObj.getAsJsonArray("normals"), 3);
-        float[][] uvs = parse2DArray(meshObj.getAsJsonArray("uvs"), 2);
-        int[][][] polys = parse3DArray(meshObj.getAsJsonArray("polys"));
+        parse2DArray(meshObj.getAsJsonArray(PolyMeshTag.NORMALS), 3);
+        float[][] uvs = parse2DArray(meshObj.getAsJsonArray(PolyMeshTag.UVS), 2);
+        int[][][] polys = parse3DArray(meshObj.getAsJsonArray(PolyMeshTag.POLYS));
 
         float[][] converted = new float[positions.length][3];
         for (int i = 0; i < positions.length; i++) {
@@ -156,8 +157,6 @@ public final class PolyMesh implements IBedrockCube {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static void validatePoly(int[][] poly, int positionCount, int uvCount) {
         for (int[] vi : poly) {
             if (vi[0] < 0 || vi[0] >= positionCount) {
@@ -169,8 +168,6 @@ public final class PolyMesh implements IBedrockCube {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static void computeFaceNormal(float[][] converted, int[][] poly, boolean reverse, float[] out) {
         int count = poly.length;
         int i0 = reverse ? count - 1 : 0;
@@ -196,34 +193,24 @@ public final class PolyMesh implements IBedrockCube {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     void attachTo(PolyMeshModel owner, String boneName) {
         this.owner = owner;
         this.boneName = boneName;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     void setTranslucent(boolean translucent) {
         this.translucent = translucent;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public boolean isTranslucent() {
         return this.translucent;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public int getVertexCount() {
         return this.vertexCount;
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public void compile(PoseStack.Pose pose, VertexConsumer consumer,
                         int light, int overlay,
                         float red, float green, float blue, float alpha) {
@@ -237,8 +224,6 @@ public final class PolyMesh implements IBedrockCube {
      * F09 半透明分层：仅写入半透明骨骼网格，由模型级半透明 pass 在 translucent 缓冲中调用。
      * 隐藏组 / 排除 / 可见性由调用方 {@code PolyMeshModel} 在遍历时判定。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void compileTranslucent(PoseStack.Pose pose, VertexConsumer consumer,
                                    int light, int overlay,
                                    float red, float green, float blue, float alpha) {
@@ -249,8 +234,6 @@ public final class PolyMesh implements IBedrockCube {
     /**
      * 忽略隐藏组 / 排除 / 半透明分层，供子树与瞄具模板渲染直接写入顶点。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void compileAlways(PoseStack.Pose pose, VertexConsumer consumer,
                               int light, int overlay,
                               float red, float green, float blue, float alpha) {
@@ -261,8 +244,6 @@ public final class PolyMesh implements IBedrockCube {
     /**
      * 双面写入（每个面正反各写一次），供需要复用的延迟渲染路径使用。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void compileDoubleSided(PoseStack.Pose pose, VertexConsumer consumer,
                                    int light, int overlay,
                                    float red, float green, float blue, float alpha) {
@@ -270,8 +251,6 @@ public final class PolyMesh implements IBedrockCube {
         emit(pose, consumer, light, overlay, red, green, blue, alpha, true);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void emit(PoseStack.Pose pose, VertexConsumer consumer,
                       int light, int overlay,
                       float red, float green, float blue, float alpha,
@@ -302,8 +281,6 @@ public final class PolyMesh implements IBedrockCube {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private void emitVertex(Matrix4f positionMatrix, Matrix3f normalMatrix, VertexConsumer consumer,
                             int index, int light, int overlay,
                             float red, float green, float blue, float alpha) {
@@ -322,8 +299,6 @@ public final class PolyMesh implements IBedrockCube {
      *
      * @param bounds {minX, minY, minZ, maxX, maxY, maxZ}
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public void expandBounds(Matrix4f matrix, float[] bounds) {
         Vector3f transformed = new Vector3f();
         for (int i = 0; i < this.vertexCount; i++) {
@@ -340,8 +315,6 @@ public final class PolyMesh implements IBedrockCube {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static float[][] parse2DArray(JsonArray array, int dim) {
         if (array == null) return new float[0][dim];
         float[][] result = new float[array.size()][dim];
@@ -354,8 +327,6 @@ public final class PolyMesh implements IBedrockCube {
         return result;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static int[][][] parse3DArray(JsonArray array) {
         if (array == null) return new int[0][0][0];
         int[][][] result = new int[array.size()][][];

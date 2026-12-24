@@ -37,23 +37,18 @@ public final class MeshAttachmentSupport {
     /**
      * 把枪械等自建模型对象的网格模型登记到统一弱引用表，供附加弹匣与半透明网格分层渲染查询。
      */
-    @NeedHumanReview
-    @PureAiGenerated
-    public static void registerPolyMesh(ModelObject model, PolyMeshModel polyMeshModel) {
+    public static void registerPolyMesh(@Nullable ModelObject model, @Nullable PolyMeshModel polyMeshModel) {
         if (model == null || polyMeshModel == null) return;
         POLY_MESH_MODELS.put(model, polyMeshModel);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
-    public static @Nullable PolyMeshModel getPolyMeshModel(ModelObject model) {
+    public static @Nullable PolyMeshModel getPolyMeshModel(@Nullable ModelObject model) {
         if (model == null) return null;
         return POLY_MESH_MODELS.get(model);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
-    public static boolean attachPolyMesh(AttachmentModelObject model, ResourceLocation modelLocation) {
+    public static boolean attachPolyMesh(@Nullable AttachmentModelObject model,
+                                         @Nullable ResourceLocation modelLocation) {
         if (model == null) return false;
         PolyMeshModel polyMeshModel = loadAndAttach(model, modelLocation, "attachment model");
         if (polyMeshModel == null) return false;
@@ -65,22 +60,21 @@ public final class MeshAttachmentSupport {
      * 为弹药物品、弹药实体、药壳等 CGC {@link ModelObject} 模型追加 {@code poly_mesh} 几何；
      * 不替换模型对象，无网格或解析失败时保持 cube-only 模型。
      */
-    @NeedHumanReview
-    @PureAiGenerated
-    public static boolean attachPolyMesh(ModelObject model, ResourceLocation modelLocation, String modelKind) {
+    public static boolean attachPolyMesh(@Nullable ModelObject model,
+                                         @Nullable ResourceLocation modelLocation,
+                                         String modelKind) {
         PolyMeshModel polyMeshModel = loadAndAttach(model, modelLocation, modelKind);
         if (polyMeshModel == null) return false;
         POLY_MESH_MODELS.put(model, polyMeshModel);
         return true;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
-    private static @Nullable PolyMeshModel loadAndAttach(ModelObject model, ResourceLocation modelLocation,
+    private static @Nullable PolyMeshModel loadAndAttach(@Nullable ModelObject model,
+                                                         @Nullable ResourceLocation modelLocation,
                                                          String modelKind) {
         if (model == null || modelLocation == null) return null;
         if (!GeoMeshResource.containsPolyMesh(modelLocation)) return null;
-        JsonObject rawJson = GeoMeshResource.loadRaw(modelLocation);
+        @Nullable JsonObject rawJson = GeoMeshResource.loadRaw(modelLocation);
         if (rawJson == null) return null;
         try {
             PolyMeshModel polyMeshModel = new PolyMeshModel(rawJson);
@@ -95,9 +89,7 @@ public final class MeshAttachmentSupport {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
-    public static @Nullable PolyMeshModel getAttachmentPolyMeshModel(AttachmentModelObject model) {
+    public static @Nullable PolyMeshModel getAttachmentPolyMeshModel(@Nullable AttachmentModelObject model) {
         return getPolyMeshModel(model);
     }
 }

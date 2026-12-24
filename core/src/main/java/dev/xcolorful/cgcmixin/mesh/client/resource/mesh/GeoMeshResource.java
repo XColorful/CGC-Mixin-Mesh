@@ -6,9 +6,11 @@ import com.google.gson.JsonParser;
 import dev.xcolorful.cgcmixin.mesh.CgcmMesh;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
+import dev.xcolorful.cgcmixin.mesh.core.api.resource.assets.model.bedrock.geometry.PolyMeshTag;
 import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.api.resource.ClientResourceApi;
 import dev.xcolorful.customgun.client.resource.assets.model.BedrockModel;
+import dev.xcolorful.customgun.core.api.resource.assets.AssetsFolderName;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -17,7 +19,6 @@ import org.jetbrains.annotations.Nullable;
 import java.io.InputStream;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.util.Optional;
 
 /**
  * 读取基岩模型原始 JSON，用于探测 {@code poly_mesh} 并交给 {@code PolyMeshModel} 解析。
@@ -30,22 +31,22 @@ import java.util.Optional;
 @PureAiGenerated
 public final class GeoMeshResource {
 
-    private static final String[] MODEL_FOLDERS = {"geo_models", "cgc_models"};
-    private static final String POLY_MESH_KEY = "\"poly_mesh\"";
+    private static final String[] MODEL_FOLDERS = {AssetsFolderName.MODEL_OLD1, AssetsFolderName.MODEL};
+    private static final String POLY_MESH_KEY = "\"" + PolyMeshTag.POLY_MESH + "\"";
 
     private GeoMeshResource() {
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
-    public static boolean containsPolyMesh(ResourceLocation modelLocation) {
+    public static boolean containsPolyMesh(@Nullable ResourceLocation modelLocation) {
         if (modelLocation == null) return false;
         for (String folder : MODEL_FOLDERS) {
-            ResourceLocation resourceLocation = toResourceLocation(modelLocation, folder);
+            var resourceLocation = toResourceLocation(modelLocation, folder);
             if (resourceLocation == null) continue;
-            Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(resourceLocation);
-            if (resource.isEmpty()) continue;
-            try (InputStream in = resource.get().open()) {
+
+            @Nullable Resource resource = Minecraft.getInstance().getResourceManager()
+                    .getResource(resourceLocation).orElse(null);
+            if (resource == null) continue;
+            try (InputStream in = resource.open()) {
                 String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
                 return text.contains(POLY_MESH_KEY);
             } catch (Exception e) {
@@ -56,16 +57,16 @@ public final class GeoMeshResource {
         return false;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
-    public static JsonObject loadRaw(ResourceLocation modelLocation) {
+    public static @Nullable JsonObject loadRaw(@Nullable ResourceLocation modelLocation) {
         if (modelLocation == null) return null;
         for (String folder : MODEL_FOLDERS) {
-            ResourceLocation resourceLocation = toResourceLocation(modelLocation, folder);
+            var resourceLocation = toResourceLocation(modelLocation, folder);
             if (resourceLocation == null) continue;
-            Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(resourceLocation);
-            if (resource.isEmpty()) continue;
-            try (Reader reader = resource.get().openAsReader()) {
+
+            @Nullable Resource resource = Minecraft.getInstance().getResourceManager()
+                    .getResource(resourceLocation).orElse(null);
+            if (resource == null) continue;
+            try (Reader reader = resource.openAsReader()) {
                 JsonElement element = JsonParser.parseReader(reader);
                 if (element == null || !element.isJsonObject()) {
                     CgcmMesh.LOGGER.error("[cgcmmesh] Model '{}' root is not a JSON object", resourceLocation);
@@ -83,9 +84,7 @@ public final class GeoMeshResource {
     /**
      * 通过 BedrockModel 实例反查 CGC 资源管理器中的模型位置；仅用于显式 {@code mesh} 模型类型创建时定位原始 JSON。
      */
-    @NeedHumanReview
-    @PureAiGenerated
-    public static ResourceLocation findModelLocation(BedrockModel bedrockModel) {
+    public static @Nullable ResourceLocation findModelLocation(@Nullable BedrockModel bedrockModel) {
         if (bedrockModel == null) return null;
         for (var entry : ClientResourceApi.getAllBedrockModel()) {
             if (entry.getValue() == bedrockModel) return entry.getKey();
@@ -93,9 +92,8 @@ public final class GeoMeshResource {
         return null;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
-    private static @Nullable ResourceLocation toResourceLocation(ResourceLocation modelLocation, String folder) {
+    private static @Nullable ResourceLocation toResourceLocation(ResourceLocation modelLocation,
+                                                                 String folder) {
         return CustomGun.getMcRegistry().createResourceLocation(
                 modelLocation.getNamespace() + ":" + folder + "/" + modelLocation.getPath() + ".json");
     }

@@ -36,8 +36,6 @@ public final class AdditionalMagazineMeshRenderer implements IModelComponentRend
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public void render(PoseStack poseStack,
                        VertexConsumer vertexBuffer,
                        ItemDisplayContext transformType,
@@ -59,8 +57,6 @@ public final class AdditionalMagazineMeshRenderer implements IModelComponentRend
                 1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private boolean hasMagazineMesh(PolyMeshModel meshModel) {
         return meshModel.hasMeshInSubtree(NodeName.MAG_ADDITIONAL.getName())
                 || meshModel.hasMeshInSubtree(NodeName.MAG_NORMAL.getName());

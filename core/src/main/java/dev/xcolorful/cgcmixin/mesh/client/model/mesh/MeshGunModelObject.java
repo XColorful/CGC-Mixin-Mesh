@@ -7,7 +7,6 @@ import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.customgun.client.model.GunModelObject;
 import dev.xcolorful.customgun.client.resource.assets.model.BedrockModel;
-import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -25,8 +24,6 @@ public class MeshGunModelObject extends GunModelObject {
         super(pojo);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static @Nullable MeshGunModelObject fromPojo(BedrockModel pojo) {
         if (pojo == null) return null;
         MeshGunModelObject instance = new MeshGunModelObject(pojo);
@@ -35,23 +32,19 @@ public class MeshGunModelObject extends GunModelObject {
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public boolean resetCache() {
         if (!super.resetCache()) return false;
         this.polyMeshModel = loadPolyMesh();
         return true;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private @Nullable PolyMeshModel loadPolyMesh() {
-        ResourceLocation modelLocation = GeoMeshResource.findModelLocation(this.getPojo());
+        @Nullable var modelLocation = GeoMeshResource.findModelLocation(this.getPojo());
         if (modelLocation == null) {
             CgcmMesh.LOGGER.warn("[cgcmmesh] MeshGunModelObject could not locate model resource, poly_mesh skipped");
             return null;
         }
-        JsonObject rawJson = GeoMeshResource.loadRaw(modelLocation);
+        @Nullable JsonObject rawJson = GeoMeshResource.loadRaw(modelLocation);
         if (rawJson == null) return null;
         try {
             PolyMeshModel model = new PolyMeshModel(rawJson);
@@ -67,14 +60,10 @@ public class MeshGunModelObject extends GunModelObject {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public boolean hasMeshData() {
         return this.polyMeshModel != null && this.polyMeshModel.hasAnyMesh();
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public @Nullable PolyMeshModel getPolyMeshModel() {
         return this.polyMeshModel;
     }

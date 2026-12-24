@@ -53,8 +53,6 @@ public final class MeshRenderStats implements IEventHandler {
     private MeshRenderStats() {
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static MeshRenderStats get() {
         return INSTANCE;
     }
@@ -62,15 +60,11 @@ public final class MeshRenderStats implements IEventHandler {
     // --------IEventHandler--------
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public String getEventHandlerName() {
         return this.getClass().getName();
     }
 
     @Override
-    @NeedHumanReview
-    @PureAiGenerated
     public void handleEvent(EventType eventType, IEvent event) {
         if (eventType == EventType.RENDER_FRAME_EVENT) {
             onRenderFrame();
@@ -84,8 +78,6 @@ public final class MeshRenderStats implements IEventHandler {
     /**
      * 当前渲染 pass：光影阴影 pass 返回 1，其余返回 0。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public static int pass() {
         try {
             return IrisCompat.isRenderShadow() ? 1 : 0;
@@ -97,8 +89,6 @@ public final class MeshRenderStats implements IEventHandler {
     /**
      * 记录一次 {@code PolyMesh} 发射的 CPU 顶点数，并标记当前烘焙包含网格。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public static void addCpuVertices(int pass, int vertices) {
         if (vertices <= 0) return;
         CPU_VERTICES[pass(pass)] += vertices;
@@ -110,8 +100,6 @@ public final class MeshRenderStats implements IEventHandler {
     /**
      * CGC 静态烘焙进入：开始追踪本次烘焙是否包含 {@code poly_mesh}。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public static void enterBake() {
         if (bakeDepth >= bakeEmittedMesh.length) {
             boolean[] expanded = new boolean[bakeEmittedMesh.length * 2];
@@ -124,8 +112,6 @@ public final class MeshRenderStats implements IEventHandler {
     /**
      * CGC 静态烘焙结束：若本次烘焙发射过网格，把结果 {@link BakedMesh} 登记为“含网格的 VBO”。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public static void exitBake(BakedMesh mesh) {
         if (bakeDepth <= 0) return;
         boolean emitted = bakeEmittedMesh[--bakeDepth];
@@ -137,8 +123,6 @@ public final class MeshRenderStats implements IEventHandler {
     /**
      * CGC 静态烘焙 VBO 成功绘制一次：若该 VBO 含网格，计入当前 pass 的 VBO 绘制次数。
      */
-    @NeedHumanReview
-    @PureAiGenerated
     public static void onBakedMeshDrawn(BakedMesh mesh) {
         if (mesh == null) return;
         if (MESH_BAKED_MESHES.containsKey(mesh)) {
@@ -148,8 +132,6 @@ public final class MeshRenderStats implements IEventHandler {
 
     // --------Timer--------
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static void onRenderFrame() {
         if (!MeshClientConfig.debugStats()) {
             if (lastPrintMs != 0L) {
@@ -180,8 +162,6 @@ public final class MeshRenderStats implements IEventHandler {
         lastPrintMs = now;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static void reset() {
         frames = 0L;
         for (int i = 0; i < 2; i++) {
@@ -190,8 +170,6 @@ public final class MeshRenderStats implements IEventHandler {
         }
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static int pass(int pass) {
         return pass == 1 ? 1 : 0;
     }

@@ -83,6 +83,7 @@ description: 涉及 CGC Mixin Mesh 仓库的任何修改都必须先阅读的规
 
 生成或修改代码时：
 - 新增类型或方法添加 `PureAiGenerated`，并配套添加 `NeedHumanReview`（`NeedHumanReview` 放在 `PureAiGenerated` 上一行）；对已有代码的修补遵循注解内的标记规则
+- 若类本身已添加 `PureAiGenerated`，类内方法不再重复添加 `PureAiGenerated` / `NeedHumanReview`；仅当类上没有 `PureAiGenerated` 时，方法才按上述规则单独添加 AI 标注
 - 所有代码均按 AI 生成处理，统一添加 AI 标记
 - 开工前按需加载项目既有 convention skill/文档
 - 不得包含原美术资产、音效资产等受 [CC-BY-NC-ND-4.0] 限制的原项目资产；现有 `logo.png`（及 `logo/`）为项目作者自制，可保留；后续不要引入新的美术或音效资产
