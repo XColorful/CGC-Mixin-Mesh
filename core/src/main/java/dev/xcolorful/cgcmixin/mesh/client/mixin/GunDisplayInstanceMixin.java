@@ -1,4 +1,4 @@
-package dev.xcolorful.cgcmixin.mesh.forgeclient.mixin;
+package dev.xcolorful.cgcmixin.mesh.client.mixin;
 
 import dev.xcolorful.cgcmixin.mesh.client.model.mesh.MeshGunModelObject;
 import dev.xcolorful.cgcmixin.mesh.client.resource.mesh.GeoMeshResource;

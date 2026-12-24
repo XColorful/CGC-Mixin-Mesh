@@ -1,4 +1,4 @@
-package dev.xcolorful.cgcmixin.mesh.forgeclient.mixin;
+package dev.xcolorful.cgcmixin.mesh.client.mixin;
 
 import dev.xcolorful.cgcmixin.mesh.client.config.MeshClientConfig;
 import dev.xcolorful.cgcmixin.mesh.client.util.MeshRenderStats;

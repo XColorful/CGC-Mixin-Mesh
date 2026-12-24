@@ -1,4 +1,4 @@
-package dev.xcolorful.cgcmixin.mesh.forgeclient.mixin;
+package dev.xcolorful.cgcmixin.mesh.client.mixin;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;

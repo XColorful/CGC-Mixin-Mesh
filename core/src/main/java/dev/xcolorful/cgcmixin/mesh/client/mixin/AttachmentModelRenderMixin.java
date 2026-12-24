@@ -1,4 +1,4 @@
-package dev.xcolorful.cgcmixin.mesh.forgeclient.mixin;
+package dev.xcolorful.cgcmixin.mesh.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.xcolorful.cgcmixin.mesh.client.model.mesh.MeshRenderContext;
