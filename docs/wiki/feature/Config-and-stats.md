@@ -1,7 +1,7 @@
 [English](#English)
 
 # 客户端配置与渲染统计
-> wiki 版本：`0.0.0`.4
+> wiki 版本：`0.0.0`.5
 
 本模组提供 Forge 客户端配置 `config/cgcmmesh-client.toml`，修改并保存后由 Forge 自动重载，无需重启游戏。
 
@@ -31,7 +31,7 @@
 - `vboDraws` 统计的是“含网格的烘焙 VBO 绘制次数”，不是独立的 mesh-only VBO 绘制次数；统计不包含 cube 部分与烘焙/上传耗时。
 
 # English
-> wiki version: `0.0.0`.4
+> wiki version: `0.0.0`.5
 
 This mod provides the Forge client config `config/cgcmmesh-client.toml`. Saving the file reloads it automatically through Forge without restarting the game.
 

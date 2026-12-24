@@ -1,7 +1,7 @@
 [English](#English)
 
 # 枪械、配件与弹药 poly_mesh 网格模型
-> wiki 版本：`0.0.0`.4
+> wiki 版本：`0.0.0`.5
 
 本模组让自定义枪械永续（CGC）的枪械、配件与弹药模型支持基岩版模型 JSON 中的骨骼级 `poly_mesh` 网格，同时保留原有方块（cube）几何，支持 cube 与 mesh 混合模型。
 
@@ -26,11 +26,12 @@
 - 支持枪械主模型、枪械 LOD 模型、配件普通模型与配件 LOD 模型
 - 配件瞄具的 `ocular` / `ocular_sight` / `ocular_scope`、`ocular_ring`、`division` 网格参与第一人称开镜 / 机瞄模板测试与目镜遮罩渲染，`scope_body` 网格随配件主体正常渲染；与 cube 瞄具混合时两者均正常显示
 - 弹药展示模型（物品手部 / 掉落物 / 展示框 / 展示）、弹药实体模型与药壳模型支持 `poly_mesh`；GUI 物品图标仍使用 CGC 原 slot 贴图，3D 模型（含网格）用于非 GUI 上下文
-- 半透明骨骼网格会被识别，但暂随普通渲染管线绘制（半透明分层与批量刷写待后续版本）
+- 换弹动画期间 `additional_magazine` 与 `magazine` 副本的 `poly_mesh` 网格随附加弹匣动画姿态与可见性显示，保留原 cube 几何与换弹动画
+- 骨骼名包含 `translucent`（不区分大小写）的网格拆到独立 `entityTranslucentCull` 半透明层：先绘制不透明部分再刷写半透明层；半透明判定仅按骨骼名，半透明网格不进入静态烘焙 VBO（每帧提交）；世界场景按贴图在实体渲染后批量刷写，第一人称 / 光影 / 瞄具模板 / GUI 立即刷写；使用非 CGC `RenderType` 工厂构造渲染类型时退回普通管线
 - 方块展示模型尚未支持 `poly_mesh`
 
 # English
-> wiki version: `0.0.0`.4
+> wiki version: `0.0.0`.5
 
 This mod lets Custom Gun Continued (CGC) gun, attachment and ammo models use bone-level `poly_mesh` geometry from Bedrock model JSON while keeping the original cube geometry, so cube and mesh mixed models are supported.
 
@@ -55,5 +56,6 @@ This mod lets Custom Gun Continued (CGC) gun, attachment and ammo models use bon
 - Supports gun main models, gun LOD models, attachment normal models and attachment LOD models
 - Attachment scope `ocular` / `ocular_sight` / `ocular_scope`, `ocular_ring` and `division` meshes take part in first-person scope / sight stencil masking and ocular masking, while `scope_body` meshes render with the attachment body; cube and mesh mixed scopes both render correctly
 - Ammo display models (item hand / ground / item frame / display), ammo entity models and shell models support `poly_mesh`; the GUI item icon still uses CGC's original slot texture, while the 3D model (including mesh) is used in non-GUI contexts
-- Translucent bone meshes are identified, but currently render through the normal pipeline (translucent layering and batching are planned later)
+- During reload animations, `poly_mesh` geometry in the `additional_magazine` subtree and the `magazine` copy follows the additional magazine pose and visibility while keeping cube geometry and the reload animation
+- Meshes on bones whose name contains `translucent` (case-insensitive) are split into a separate `entityTranslucentCull` translucent pass: opaque parts are drawn first, then the translucent layer is flushed; detection uses bone names only, and translucent meshes are not baked into the static VBO (submitted per frame); world renders batch-flush per texture after entities, while first-person / shaders / scope stencil / GUI flush immediately; render types not created through CGC's `RenderType` factory fall back to the normal pipeline
 - Block display models do not support `poly_mesh` yet
