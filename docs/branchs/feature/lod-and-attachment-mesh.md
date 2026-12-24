@@ -17,7 +17,7 @@
 - 运行时验证：**未执行**。未启动游戏 / 专用服务端，未做日志检查与游戏内测试；所有手动项见 `TESTING.md`，均未勾选。
 - 新增 AI 标记：F03 `@PureAiGenerated` 6 处 / `@NeedHumanReview` 6 处；F04 `@PureAiGenerated` 1 处 / `@NeedHumanReview` 1 处；合计 7 / 7（统计范围 `677f5c3..dc650ae`，仅统计新增代码行）
 - 平台 API 使用：未引入新的平台 API / import；仅新增客户端 Mixin 注入 CGC `ClientAttachmentIndexInstance` 与扩展 `GunDisplayInstanceMixin`，`core` 无平台 import
-- 推送状态：未推送（等待用户审查与测试批准）
+- 推送状态：已推送 `origin/feature/lod-and-attachment-mesh`；PR https://github.com/XColorful/CGC-Mixin-Mesh/pull/2（待审查）
 
 ## 提交记录
 
