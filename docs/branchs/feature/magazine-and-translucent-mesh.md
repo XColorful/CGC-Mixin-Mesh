@@ -19,7 +19,8 @@
 - 平台 API 使用：
   - `core` 无 `net.minecraftforge.*` / `net.neoforged.*` import；只使用 CGC API / 封装（`ClientRenderHelper`、`ClientRenderUtils.RenderType_`、`IrisCompat`、`IModelComponentRenderer`、`IEvent` / `EventType`）与 Minecraft 原版 API（`ModelObject`、`BedrockPart`、`RenderType`、`MultiBufferSource`、`Minecraft.renderBuffers()`）。
   - 新增客户端 Mixin 均位于 `forgeclient.mixin` 且 `remap = false`：`GunLoaderMixin`（`_GunLoader.renderAdditionalMagazine`）、`ClientRenderUtilsRenderTypeMixin`（`ClientRenderUtils$RenderType_` 工厂）、`ModelObjectRenderMixin`（`ModelObject.render`）；扩展既有 `AttachmentModelRenderMixin`（`_AttachmentModelRender.renderModelPart`）；未直接调用新的 Forge API，未新增依赖。
-- 推送状态：未推送 `feature/magazine-and-translucent-mesh`；本地 wiki 仓库仅在本地提交。
+- 推送状态：已推送 `feature/magazine-and-translucent-mesh` 与本地 wiki。
+- PR：https://github.com/XColorful/CGC-Mixin-Mesh/pull/5（待审查）
 
 ## 提交记录
 
