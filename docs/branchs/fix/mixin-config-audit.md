@@ -6,6 +6,7 @@
 ## 基本信息
 
 - 分支：`fix/mixin-config-audit`（基于 `core1.20.1` 最新 `5d35cda Merge pull request #5 from XColorful/feature/magazine-and-translucent-mesh`）
+- PR：https://github.com/XColorful/CGC-Mixin-Mesh/pull/6（已合并）
 - 基线：`core1.20.1`（`5d35cda`）；CGC 参考 `core1.20.1`（`f0991ebbb`）
 - 范围：Mesh 完成度只读审计、Mixin 放置与 Mixin 配置修复
 - 运行时验证：**未执行**（仅编译与 jar 内容校验）
