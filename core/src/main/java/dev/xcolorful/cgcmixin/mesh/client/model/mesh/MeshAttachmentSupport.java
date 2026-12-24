@@ -28,10 +28,27 @@ public final class MeshAttachmentSupport {
     /**
      * 记录配件模型对象到网格模型的对应关系，供瞄具模板渲染查询；使用弱引用键避免旧模型常驻。
      */
-    private static final Map<AttachmentModelObject, PolyMeshModel> ATTACHMENT_POLY_MESH_MODELS =
+    private static final Map<ModelObject, PolyMeshModel> POLY_MESH_MODELS =
             Collections.synchronizedMap(new WeakHashMap<>());
 
     private MeshAttachmentSupport() {
+    }
+
+    /**
+     * 把枪械等自建模型对象的网格模型登记到统一弱引用表，供附加弹匣与半透明网格分层渲染查询。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    public static void registerPolyMesh(ModelObject model, PolyMeshModel polyMeshModel) {
+        if (model == null || polyMeshModel == null) return;
+        POLY_MESH_MODELS.put(model, polyMeshModel);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public static @Nullable PolyMeshModel getPolyMeshModel(ModelObject model) {
+        if (model == null) return null;
+        return POLY_MESH_MODELS.get(model);
     }
 
     @NeedHumanReview
@@ -40,7 +57,7 @@ public final class MeshAttachmentSupport {
         if (model == null) return false;
         PolyMeshModel polyMeshModel = loadAndAttach(model, modelLocation, "attachment model");
         if (polyMeshModel == null) return false;
-        ATTACHMENT_POLY_MESH_MODELS.put(model, polyMeshModel);
+        POLY_MESH_MODELS.put(model, polyMeshModel);
         return true;
     }
 
@@ -51,7 +68,10 @@ public final class MeshAttachmentSupport {
     @NeedHumanReview
     @PureAiGenerated
     public static boolean attachPolyMesh(ModelObject model, ResourceLocation modelLocation, String modelKind) {
-        return loadAndAttach(model, modelLocation, modelKind) != null;
+        PolyMeshModel polyMeshModel = loadAndAttach(model, modelLocation, modelKind);
+        if (polyMeshModel == null) return false;
+        POLY_MESH_MODELS.put(model, polyMeshModel);
+        return true;
     }
 
     @NeedHumanReview
@@ -78,7 +98,6 @@ public final class MeshAttachmentSupport {
     @NeedHumanReview
     @PureAiGenerated
     public static @Nullable PolyMeshModel getAttachmentPolyMeshModel(AttachmentModelObject model) {
-        if (model == null) return null;
-        return ATTACHMENT_POLY_MESH_MODELS.get(model);
+        return getPolyMeshModel(model);
     }
 }

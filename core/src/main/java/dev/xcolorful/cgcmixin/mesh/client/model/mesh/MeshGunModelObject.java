@@ -57,6 +57,7 @@ public class MeshGunModelObject extends GunModelObject {
             PolyMeshModel model = new PolyMeshModel(rawJson);
             if (!model.hasAnyMesh()) return null;
             model.attach(this.getShouldRender());
+            MeshAttachmentSupport.registerPolyMesh(this, model);
             CgcmMesh.LOGGER.info("[cgcmmesh] Loaded poly_mesh gun model '{}'", modelLocation);
             return model;
         } catch (Exception e) {

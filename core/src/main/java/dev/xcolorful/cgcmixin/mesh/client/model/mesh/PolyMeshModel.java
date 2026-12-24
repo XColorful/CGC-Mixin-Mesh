@@ -57,6 +57,7 @@ public final class PolyMeshModel {
     private boolean ocularBonesHidden = false;
     private boolean ocularRingBonesHidden = false;
     private final Set<String> suppressedStencilBones = new HashSet<>();
+    private final Set<String> suppressedMagazineBones = new HashSet<>();
 
     public PolyMeshModel(JsonObject rawJson) {
         parse(rootGeometry(rawJson));
@@ -285,6 +286,7 @@ public final class PolyMeshModel {
     boolean isHiddenForNormalPass(String boneName) {
         if (boneName == null) return false;
         if (suppressedStencilBones.contains(boneName)) return true;
+        if (suppressedMagazineBones.contains(boneName)) return true;
         if (divisionBones.contains(boneName)) return true;
         if (ocularBonesHidden && ocularBones.contains(boneName)) return true;
         if (ocularRingBonesHidden && ocularRingBones.contains(boneName)) return true;
@@ -406,6 +408,94 @@ public final class PolyMeshModel {
     @PureAiGenerated
     public void setOcularRingBonesHidden(boolean hidden) {
         this.ocularRingBonesHidden = hidden;
+    }
+
+    // --------Additional magazine--------
+
+    /**
+     * F08：CGC 的附加弹匣功能渲染器会编译 {@code additional_magazine} 与 {@code magazine} 子树。
+     * 包装渲染器在调用原 cube 渲染器期间暂时屏蔽这两棵子树的普通网格发射，
+     * 避免与之后的 {@link #renderMagazineSubtrees} 重复绘制；网格仍随原 functional 渲染器
+     * 的定位与可见性时序执行，不改动 cube 几何与换弹动画。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    public void beginMagazineMeshSuppression(BedrockPart additionalRoot) {
+        suppressedMagazineBones.clear();
+        if (additionalRoot != null) {
+            collectSubtreeBones(additionalRoot, suppressedMagazineBones);
+        }
+        BedrockPart magazine = findBone(NodeName.MAG_NORMAL.getName());
+        if (magazine != null) {
+            collectSubtreeBones(magazine, suppressedMagazineBones);
+        }
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public void endMagazineMeshSuppression() {
+        suppressedMagazineBones.clear();
+    }
+
+    /**
+     * 在附加弹匣功能渲染器的当前姿态下绘制 {@code additional_magazine} 子树与 {@code magazine} 副本的网格。
+     * 传入的 poseStack 已由 CGC {@code FunctionalBedrockPart.render} 应用附加弹匣骨骼自身变换，
+     * 与原功能渲染器一致：根骨骼不再重复施加自身变换，子骨骼按树逐级施加。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    public void renderMagazineSubtrees(BedrockPart additionalRoot,
+                                       PoseStack poseStack, VertexConsumer consumer,
+                                       int light, int overlay,
+                                       float red, float green, float blue, float alpha) {
+        if (additionalRoot == null || !additionalRoot.visible || meshMap.isEmpty()) return;
+
+        boolean hasAdditional = hasMeshInSubtree(additionalRoot.name);
+        BedrockPart magazine = findBone(NodeName.MAG_NORMAL.getName());
+        boolean hasMagazineCopy = magazine != null && magazine.visible && hasMeshInSubtreeInternal(magazine);
+        if (!hasAdditional && !hasMagazineCopy) return;
+
+        if (hasAdditional) {
+            renderMagazineBones(additionalRoot, poseStack, consumer, light, overlay,
+                    red, green, blue, alpha, false);
+        }
+        if (hasMagazineCopy) {
+            renderMagazineBones(magazine, poseStack, consumer, light, overlay,
+                    red, green, blue, alpha, false);
+        }
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private void renderMagazineBones(BedrockPart bone, PoseStack poseStack, VertexConsumer consumer,
+                                     int light, int overlay,
+                                     float red, float green, float blue, float alpha,
+                                     boolean applySelfTransform) {
+        if (bone == null || !bone.visible) return;
+        String name = bone.name;
+        if (name == null || !meshAncestorBones.contains(name)) return;
+        if (isHiddenForNormalPass(name)) return;
+
+        poseStack.pushPose();
+        try {
+            if (applySelfTransform) {
+                bone.translate_rotate_scale(poseStack);
+            }
+            List<PolyMesh> meshes = meshMap.get(name);
+            if (meshes != null) {
+                int actualLight = isIlluminatedPart(bone) ? FULL_BRIGHT : light;
+                for (PolyMesh mesh : meshes) {
+                    mesh.compileAlways(poseStack.last(), consumer, actualLight, overlay,
+                            red, green, blue, alpha);
+                }
+            }
+            for (int i = 0; i < bone.children.size(); i++) {
+                renderMagazineBones(bone.children.get(i), poseStack, consumer, light, overlay,
+                        red, green, blue, alpha, true);
+            }
+        } finally {
+            poseStack.popPose();
+        }
     }
 
     // --------Subtree rendering & bounds--------
