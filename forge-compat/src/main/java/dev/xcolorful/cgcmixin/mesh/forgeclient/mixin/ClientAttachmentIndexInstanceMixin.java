@@ -27,7 +27,28 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ClientAttachmentIndexInstanceMixin {
 
     @Shadow
+    private AttachmentModelObject attachmentModel;
+    @Shadow
     private AttachmentModelObject attachmentModelLod;
+
+    @NeedHumanReview
+    @PureAiGenerated
+    @Inject(
+            method = "resetCache",
+            at = @At(
+                    value = "FIELD",
+                    target = "Ldev/xcolorful/customgun/client/resource/instance/data/ClientAttachmentIndexInstance;attachmentModel:Ldev/xcolorful/customgun/client/model/AttachmentModelObject;",
+                    opcode = Opcodes.PUTFIELD,
+                    shift = At.Shift.AFTER
+            )
+    )
+    private void cgcmmesh$autoDetectPolyMesh(CallbackInfoReturnable<Boolean> cir) {
+        if (this.attachmentModel == null) return;
+        ClientAttachmentIndexInstance self = (ClientAttachmentIndexInstance) (Object) this;
+        AttachmentDisplay display = self.getAttachmentDisplay();
+        if (display == null) return;
+        MeshAttachmentSupport.attachPolyMesh(this.attachmentModel, display.getModelLocation());
+    }
 
     @NeedHumanReview
     @PureAiGenerated
