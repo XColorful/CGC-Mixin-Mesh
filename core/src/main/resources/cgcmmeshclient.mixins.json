@@ -5,6 +5,7 @@
   "refmap": "cgcmmesh.refmap.json",
   "client": [
     "AttachmentModelRenderMixin",
+    "BakedMeshMixin",
     "ClientAmmoIndexInstanceMixin",
     "ClientAttachmentIndexInstanceMixin",
     "GunDisplayInstanceMixin",

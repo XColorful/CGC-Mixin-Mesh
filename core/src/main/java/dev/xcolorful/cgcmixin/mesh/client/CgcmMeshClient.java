@@ -1,8 +1,12 @@
 package dev.xcolorful.cgcmixin.mesh.client;
 
 import dev.xcolorful.cgcmixin.mesh.client.model.mesh.MeshGunModelType;
+import dev.xcolorful.cgcmixin.mesh.client.util.MeshRenderStats;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
+import dev.xcolorful.customgun.CustomGun;
+import dev.xcolorful.customgun.core.api.event.EventPriority;
+import dev.xcolorful.customgun.core.api.event.EventType;
 
 public class CgcmMeshClient {
 
@@ -18,5 +22,13 @@ public class CgcmMeshClient {
     @PureAiGenerated
     public static void onClientSetup() {
         MeshGunModelType.register();
+        registerRenderStats();
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    private static void registerRenderStats() {
+        CustomGun.getEventRegister().register(MeshRenderStats.get(), EventType.RENDER_FRAME_EVENT,
+                EventPriority.NORMAL, false);
     }
 }

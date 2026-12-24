@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.xcolorful.cgcmixin.mesh.client.config.MeshClientConfig;
+import dev.xcolorful.cgcmixin.mesh.client.util.MeshRenderStats;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.customgun.client.api.model.bedrock.IBedrockCube;
@@ -262,6 +263,8 @@ public final class PolyMesh implements IBedrockCube {
                       float red, float green, float blue, float alpha,
                       boolean doubleSided) {
         if (MeshClientConfig.skipMeshInThisShadowPass()) return;
+        MeshRenderStats.addCpuVertices(MeshRenderStats.pass(),
+                doubleSided ? this.vertexCount * 2 : this.vertexCount);
         Matrix4f positionMatrix = pose.pose();
         Matrix3f normalMatrix = pose.normal();
         int offset = 0;

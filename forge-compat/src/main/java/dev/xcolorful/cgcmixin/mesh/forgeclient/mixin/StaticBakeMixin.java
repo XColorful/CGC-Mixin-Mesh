@@ -1,9 +1,13 @@
 package dev.xcolorful.cgcmixin.mesh.forgeclient.mixin;
 
 import dev.xcolorful.cgcmixin.mesh.client.config.MeshClientConfig;
+import dev.xcolorful.cgcmixin.mesh.client.util.MeshRenderStats;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
+import dev.xcolorful.customgun.client.model.bake.BakedMesh;
 import dev.xcolorful.customgun.client.model.bake.StaticBake;
+import net.minecraft.client.renderer.RenderType;
+import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,6 +33,18 @@ public abstract class StaticBakeMixin {
     private static void cgcmmesh$skipBakeInMeshShadowPass(CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ() && MeshClientConfig.skipMeshInThisShadowPass()) {
             cir.setReturnValue(false);
+        }
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    @Inject(method = "drawMesh", at = @At("RETURN"))
+    private static void cgcmmesh$countMeshVboDraw(BakedMesh mesh,
+                                                 RenderType renderType,
+                                                 Matrix4f pose,
+                                                 CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ()) {
+            MeshRenderStats.onBakedMeshDrawn(mesh);
         }
     }
 }
