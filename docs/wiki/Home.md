@@ -1,7 +1,7 @@
 [English](#English)
 
 # CGC Mixin Mesh Wiki
-> wiki 版本：`0.0.0`.2
+> wiki 版本：`0.0.0`.3
 
 > 推荐安装[Stylus](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne)插件并使用配置[Stylus-Obsidian-Topaz-Nord.json](https://github.com/XColorful/XColorful.github.io/blob/main/stylus/Stylus-Obsidian-Topaz-Nord.json)
 
@@ -11,7 +11,7 @@
 
 ## 📖功能
 
-- [枪械与配件 poly_mesh 网格模型](https://github.com/XColorful/CGC-Mixin-Mesh/wiki/Poly-mesh)
+- [枪械、配件与弹药 poly_mesh 网格模型](https://github.com/XColorful/CGC-Mixin-Mesh/wiki/Poly-mesh)
 
 ## ⚖️许可证
 
@@ -27,7 +27,7 @@
 除非另有明确说明，代码、图片及其他材料也不属于本许可证的适用范围
 
 # English
-> wiki version: `0.0.0`.2
+> wiki version: `0.0.0`.3
 
 > Recommend installing the [Stylus](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne) extension and using the configuration [Stylus-Obsidian-Topaz-Nord.json](https://github.com/XColorful/XColorful.github.io/blob/main/stylus/Stylus-Obsidian-Topaz-Nord.json)
 
@@ -37,7 +37,7 @@
 
 ## 📖Features
 
-- [Gun and attachment poly_mesh model](https://github.com/XColorful/CGC-Mixin-Mesh/wiki/Poly-mesh#English)
+- [Gun, attachment and ammo poly_mesh model](https://github.com/XColorful/CGC-Mixin-Mesh/wiki/Poly-mesh#English)
 
 ## ⚖️License
 

@@ -3,16 +3,44 @@
 > 本文件只列出**你可以手动在游戏中验证**的项目；日志、Mixin 注入、编译结果等由 Agent 检查，不列在这里。
 > 条目格式：`- [ ]` 待测试，`- [!]` 未通过（在条目下补充现象）。
 > 根目录清单分为两节：`## 当前测试` 记录当前分支新增功能的待测试项；`## 堆积测试` 记录早期分支累积且尚未测试的项目，并保留来源分支标签与记录链接。
-> 测试通过（`[x]`）后条目会移出本文件并归档到对应分支记录文档；当前分支提交记录、已知限制与 PR 进度见 `docs/branchs/feature/lod-and-attachment-mesh.md`。
+> 测试通过（`[x]`）后条目会移出本文件并归档到对应分支记录文档；当前分支提交记录、已知限制与 PR 进度见 `docs/branchs/feature/scope-and-ammo-mesh.md`。
 > 当前分支尚未做任何运行时验证。
 
 ## 当前测试
 
-> 当前分支：`feature/lod-and-attachment-mesh`（分支记录：[docs/branchs/feature/lod-and-attachment-mesh.md](docs/branchs/feature/lod-and-attachment-mesh.md)）。
+> 当前分支：`feature/scope-and-ammo-mesh`（分支记录：[docs/branchs/feature/scope-and-ammo-mesh.md](docs/branchs/feature/scope-and-ammo-mesh.md)）。
 > 构建产物：`forge-compat/build/libs/cgcmmesh-0.0.0-forge-1.20.1.jar`（需安装重混淆后的 jar）。
-> 测试前准备：准备含 `poly_mesh` 的枪械主模型 / 枪械 LOD 模型 / 配件普通模型 / 配件 LOD 模型 JSON，放在枪包 `cgc_models/<path>.json` 或 `geo_models/<path>.json`，并让对应 display JSON 的 `model_location` / `model` / `lod_display.model` 指向同一个 `<namespace>:<path>`。配件模板测试需带 `scope_body`、`ocular_ring`、`ocular` / `division` 骨骼与 `enable_scope` / `enable_sight` 数据。
+> 测试前准备：
+> - 瞄具模型：准备含 `poly_mesh` 的配件模型 JSON，包含 `ocular` / `ocular_scope` / `ocular_sight`、`ocular_ring`、`division`（可含数字后缀）与 `scope_body` 骨骼，并配置 `enable_scope` / `enable_sight` 数据。
+> - 弹药模型：准备含 `poly_mesh` 的模型 JSON 放在 `cgc_models/<path>.json` 或 `geo_models/<path>.json`，分别在弹药 display 的 `model`、`ammo_entity_display.model`、`shell_display.model` 指向对应 `<namespace>:<path>`，并配置各自 `texture_location`。
 
-### F03 LOD 模型 mesh 支持（`7281478`）
+### F05 瞄具 ocular / division mesh 模板渲染（`af58342`）
+
+- [ ] 含 `poly_mesh` 的 `ocular` / `ocular_scope` / `ocular_sight` 骨骼配件，第一人称开镜 / 机瞄模板遮罩正常：目镜区域写入模板、镜身按模板孔裁剪、目镜遮罩与圆形孔不黑屏、网格目镜不缺失、不重复绘制
+- [ ] 含 `poly_mesh` 的 `division` 骨骼配件，第一人称开镜与机瞄显示网格准心：开镜时准心位于圆形目镜孔内并随模板测试正确遮挡，机瞄准心按 CGC 原准心深度/模板逻辑显示
+- [ ] 含 `poly_mesh` 的 `ocular_ring` 骨骼配件，第一人称开镜 / 机瞄与第三人称 / 手持 / 展示框显示网格目镜环，位置随骨骼动画与瞄具正确
+- [ ] 瞄具同时含 cube 与 poly_mesh 的 `ocular` / `ocular_ring` / `division` / `scope_body` 时，cube 与网格均正常显示且只绘制一次，无重复闪烁、异常遮挡或 Z-fighting；纯 cube 瞄具行为与 CGC 原版一致
+- [ ] 第一人称 scope / sight 下枪身与其他配件主体正常；无 `ocular` / `ocular_ring` / `division` 网格的普通配件与机瞄网格行为不受影响
+- [ ] 退出第一人称（第三人称 / 展示框 / 手持）后，`ocular` / `ocular_ring` / `division` 网格不被错误裁剪或残留模板遮罩；反复开镜 / 关镜无模板残留
+- [ ] 配件模型含 `poly_mesh` 但损坏 / 解析失败时保持 cube-only 模型，瞄具模板不缺失、不崩溃
+- [ ] 光影包环境下网格瞄具的第一人称模板遮罩与准心表现与 CGC 原 cube 瞄具一致（若测试环境安装光影包）
+
+### F06 弹药模型 mesh 支持（`f4ee379`）
+
+- [ ] 弹药物品 display `model` 指向含 `poly_mesh` 的模型：手持（第一人称）、掉落物（GROUND）、展示框（FIXED）/ 展示（HEAD、NONE）显示网格子弹模型，贴图使用 display 的 `texture_location`；GUI 物品图标仍按 CGC 原 slot 贴图显示
+- [ ] 弹药实体 `ammo_entity_display.model` 指向含 `poly_mesh` 的模型：飞行中的子弹实体显示网格模型并使用 `ammo_entity_display` 贴图，飞行 / 消失正常
+- [ ] 药壳 `shell_display.model` 指向含 `poly_mesh` 的模型：开火抛壳显示网格药壳，贴图、位置与抛壳运动轨迹与原 cube 药壳一致
+- [ ] 上述三类模型不含 `poly_mesh` 时保持 CGC 原 cube 模型行为，无额外日志报错
+- [ ] 上述模型 JSON 含 `poly_mesh` 但损坏 / 解析失败时保留原 cube 模型正常显示，日志出现 `[cgcmmesh] Failed to load poly_mesh from ...`，不崩溃
+- [ ] 加载含网格的三类模型时，客户端日志分别出现 `[cgcmmesh] Loaded poly_mesh ammo model '<路径>'`、`[cgcmmesh] Loaded poly_mesh ammo entity model '<路径>'`、`[cgcmmesh] Loaded poly_mesh ammo shell model '<路径>'`
+- [ ] 弹药模型同时含 cube 与 `poly_mesh` 时两者同时正确显示；骨骼名带 `_illuminated` 的网格满亮显示
+- [ ] 执行 `/cgc reload_client` 或资源重载后，三类弹药网格重新加载正常，无重复网格、解析异常或 Mixin 报错
+
+## 堆积测试
+
+### feature/lod-and-attachment-mesh（记录：[docs/branchs/feature/lod-and-attachment-mesh.md](docs/branchs/feature/lod-and-attachment-mesh.md)）
+
+#### F03 LOD 模型 mesh 支持（`7281478`）
 
 - [ ] 枪械 display JSON 配置 `lod_display` 且 LOD 模型 JSON 含 `poly_mesh`，未显式设置 `gun_model_type` 时，在低模渲染距离显示网格 LOD 模型，贴图使用 `lod_display.texture`（不是主模型纹理），客户端日志出现 `[cgcmmesh] Loaded poly_mesh gun model '<lod路径>'`
 - [ ] 枪械 LOD 模型不含 `poly_mesh` 时保持 CGC 原 cube LOD 模型与纹理，无替换日志、无报错
@@ -23,18 +51,16 @@
 - [ ] 来回移动进出低模距离时 LOD 与主模型切换正常，无重复网格、纹理错乱或闪烁（同一模型已含 LOD 与主模型混用时）
 - [ ] 安装注册了其他自定义枪械模型类型的扩展模组时，其模型类型未被 LOD 自动探测替换
 
-### F04 配件模型 mesh 接入（`dc650ae`）
+#### F04 配件模型 mesh 接入（`dc650ae`）
 
 - [ ] 普通配件模型 JSON 含 `poly_mesh` 时，挂在枪上的配件正常渲染网格几何（mesh-only 与 cube+mesh 混合均正常，保留原 cube 几何）
 - [ ] cube-only 配件模型（无 `poly_mesh`）保持 CGC 原模型渲染与探测行为，无额外日志报错
-- [ ] 含 `poly_mesh` 的瞄具 / 机瞄仍能识别 `enable_scope` / `enable_sight` 与 `scope_body` / `ocular_ring` / `ocular` / `division` 节点；第一人称开镜模板遮罩、镜身、目镜环与机瞄遮罩正常显示，网格瞄具不黑屏（`division` 网格渲染待 F05，见已知限制）
+- [ ] 含 `poly_mesh` 的瞄具 / 机瞄仍能识别 `enable_scope` / `enable_sight` 与 `scope_body` / `ocular_ring` / `ocular` / `division` 节点；第一人称开镜模板遮罩、镜身、目镜环与机瞄遮罩正常显示，网格瞄具不黑屏（`division` 与特殊组网格模板渲染见当前测试 F05）
 - [ ] 无 `ocular` 网格而只有 cube `ocular` / `division` 的配件行为与 CGC 原版一致，不出现遮罩异常或部件缺失
 - [ ] 配件作为独立物品渲染：GUI 显示 slot 贴图、展示框（FIXED）、掉落物（GROUND）、手部 / 第三人称路径显示网格配件，贴图使用配件 `texture_location`
 - [ ] 配件在低模距离使用带 `poly_mesh` 的 LOD 模型，贴图使用 `lod_display.texture`，退出低模距离后恢复正常网格主模型
 - [ ] 配件模型 JSON 含 `poly_mesh` 但损坏 / 解析失败时保留原 cube 模型正常显示，日志出现 `[cgcmmesh] Failed to load poly_mesh from ...`，不崩溃
 - [ ] 执行 `/cgc reload_client` 或资源重载后枪械 / 配件（含 LOD）网格重新加载正常，无重复网格、无解析异常或 Mixin 报错
-
-## 堆积测试
 
 ### feature/core-mesh-support（记录：[docs/branchs/feature/core-mesh-support.md](docs/branchs/feature/core-mesh-support.md)）
 
