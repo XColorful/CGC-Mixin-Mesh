@@ -3,37 +3,58 @@
 > 本文件只列出**你可以手动在游戏中验证**的项目；日志、Mixin 注入、编译结果等由 Agent 检查，不列在这里。
 > 条目格式：`- [ ]` 待测试，`- [!]` 未通过（在条目下补充现象）。
 > 根目录清单分为两节：`## 当前测试` 记录当前分支新增功能的待测试项；`## 堆积测试` 记录早期分支累积且尚未测试的项目，并保留来源分支标签与记录链接。
-> 测试通过（`[x]`）后条目会移出本文件并归档到对应分支记录文档；当前分支提交记录、已知限制与 PR 进度见 `docs/branchs/feature/render-config-and-stats.md`。
+> 测试通过（`[x]`）后条目会移出本文件并归档到对应分支记录文档；当前分支提交记录、已知限制与 PR 进度见 `docs/branchs/feature/magazine-and-translucent-mesh.md`。
 > 当前分支尚未做任何运行时验证。
 
 ## 当前测试
 
-> 当前分支：`feature/render-config-and-stats`（分支记录：[docs/branchs/feature/render-config-and-stats.md](docs/branchs/feature/render-config-and-stats.md)）。
+> 当前分支：`feature/magazine-and-translucent-mesh`（分支记录：[docs/branchs/feature/magazine-and-translucent-mesh.md](docs/branchs/feature/magazine-and-translucent-mesh.md)）。
 > 构建产物：`forge-compat/build/libs/cgcmmesh-0.0.0-forge-1.20.1.jar`（需安装重混淆后的 jar）。
 > 测试前准备：
-> - 至少准备一个含 `poly_mesh` 的枪械 / 配件 / 弹药模型（cube-only 模型作为对照）；阴影与 pass 统计测试需要安装光影兼容组件并在游戏内启用光影包。
-> - 配置文件为 `config/cgcmmesh-client.toml`（首次启动后生成），修改后直接保存以验证 Forge 自动热重载。
+> - 至少准备一个含 `poly_mesh` 的枪械模型（cube-only 模型作为对照）；F08 需要带 `additional_magazine` 换弹动画且 `additional_magazine` / `magazine` 子树含 `poly_mesh` 的枪械；F09 需要骨骼名包含 `translucent` 的 `poly_mesh` 模型（如半透明镜片 / 枪身部件）与含半透明瞄具部件（`ocular` / `ocular_ring` / `division` / `scope_body`）的配件。
+> - 光影、半透明批量刷写相关测试需要安装光影兼容组件并按说明启用光影包。
 
-### F15 客户端配置与热重载（`075db7b`）
+### F08 附加弹匣动画 mesh 支持（`3b34bef`）
+
+- [ ] 换弹动画播放过程中 `additional_magazine` 可见时，`additional_magazine` 子树与 `magazine` 副本的 cube 与 `poly_mesh` 同时按附加弹匣动画姿态 / 位移 / 旋转正确显示，位置与 cube 重合，无重复绘制、闪烁或网格缺失
+- [ ] `additional_magazine` 子树自带 `poly_mesh`（含 mesh-only 与 cube+mesh）时显示正常；仅 `magazine` 子树含 `poly_mesh` 时副本显示正常；两者都不含 `poly_mesh` 时保持 CGC 原 cube 换弹动画
+- [ ] 换弹动画结束后 `additional_magazine` 隐藏，其 `poly_mesh` 不再显示；连续多次换弹 / 中断换弹 / 切换枪械后仍正常，无残留网格
+- [ ] 第一人称、第三人称、展示框 / 掉落物渲染中换弹（或强制播放换弹动画）时网格副本位置一致，随动画正确运动；真弹匣（`magazine`）本体在换弹期间仍正常显示
+- [ ] 含 `poly_mesh` 的附加弹匣在光影开启且 `renderMeshShadows=false/true` 下正常显示，无阴影相关报错
+
+### F09 半透明 mesh 分层与批量刷写（`46f1b31`）
+
+- [ ] 骨骼名包含 `translucent`（不区分大小写）的 `poly_mesh`（半透明纹理）以半透明混合显示，可透出后方物体，不再以 cutout 管线绘制成硬边或完全不透明；同模型普通不透明 `poly_mesh` 与 cube 仍保持 cutout / 不透明显示
+- [ ] 含半透明网格的枪械 / 配件 / 弹药在手持、掉落物、展示框、展示上下文正常显示；先绘制不透明部分再绘制半透明部分，无明显闪烁或被不透明部分错误遮挡
+- [ ] 第一人称瞄具含半透明 `ocular` / `ocular_ring` / `division` / `scope_body` 网格时，模板遮罩与半透明网格层均在模板测试生效期间立即显示，退出瞄具 / 反复开镜无模板残留或半透明网格延迟 / 错位
+- [ ] 光影环境（Iris / Oculus）下含半透明网格的模型正常显示，颜色与 blending 与 CGC 原半透明效果接近，无缺失、白屏或缓冲错乱
+- [ ] 世界内多个含同一贴图的半透明网格模型（掉落物 / 展示框）显示正常，半透明缓冲按贴图批量刷写，无残影、闪屏或模型消失
+- [ ] 半透明网格模型 / cube-only 模型正常加载与 `/cgc reload_client` 重载后显示正常，无解析异常或 Mixin 报错
+- [ ] 含半透明网格的附加弹匣（`additional_magazine` / `magazine` 副本）换弹动画中，其自身与副本的半透明部分都按附加弹匣姿态显示，动画结束隐藏
+
+## 堆积测试
+
+### feature/render-config-and-stats（记录：[docs/branchs/feature/render-config-and-stats.md](docs/branchs/feature/render-config-and-stats.md)）
+
+#### F15 客户端配置与热重载（`075db7b`）
 
 - [ ] 首次启动后生成 `config/cgcmmesh-client.toml`，包含 `[shaders]` 的 `renderMeshShadows = false` 与 `[debug]` 的 `debugStats = true`；文件不含 `accelerated_rendering` 配置段
 - [ ] 保留上述默认配置进入游戏：光影下网格不投射阴影，日志约每 5 秒出现 `[cgcmmesh-debug] [render-stats] ...`；将 `debugStats` 改为 `false` 并保存（不重启），日志不再出现该统计；改回 `true` 保存后约 5 秒恢复输出
 - [ ] 将配置文件改为非法内容（如布尔项写入非布尔值）或删除配置文件后重启：游戏不崩溃，配置读取失败时按默认值回退（`renderMeshShadows=false`、`debugStats` 关闭统计），无配置相关异常刷屏
 
-### F13 阴影 pass 跳过 mesh 开关（`e23e47d`）
+#### F13 阴影 pass 跳过 mesh 开关（`e23e47d`）
 
 - [ ] 光影开启、`renderMeshShadows=false`（默认）时，含 `poly_mesh` 的枪械 / 配件 / 弹药在实体与展示框阴影中仅 cube 部分投射阴影，mesh 不投射阴影，无异常阴影尖刺或网格残影；纯 cube 模型的阴影与 CGC 原版一致
 - [ ] `renderMeshShadows=false` 时在光影下移动 / 切换多个含网格模型：cube 阴影正常且稳定，无闪烁、缺面；阴影 pass 全部模型退回即时路径属于已知性能限制，确认没有明显报错
 - [ ] 光影下将 `renderMeshShadows` 改为 `true` 并保存热重载：mesh 恢复投射阴影；改回 `false` 保存后再次跳过 mesh 阴影
 - [ ] 无光影或未安装光影兼容组件时，含网格模型的渲染与阴影行为与改动前一致，未出现网格消失或异常
 
-### F14 周期性渲染统计日志（`fbbb094`）
+#### F14 周期性渲染统计日志（`fbbb094`）
 
 - [ ] `debugStats=true`（默认）时客户端日志约每 5 秒出现 `[cgcmmesh-debug] [render-stats] FPS=... | normal[pass=0]: cpuVertices/frame=... vboDraws/frame=... arMeshDraws/frame=0 arMeshBuilds/5s=0 | shadow[pass=1]: ...`；静态展示含网格模型时 normal 的 `vboDraws` 大于 0，第一人称 / 即时路径的 `cpuVertices` 增加；`arMeshDraws` 与 `arMeshBuilds` 始终为 `0`
 - [ ] 光影开启且 `renderMeshShadows=false` 时 shadow（`pass=1`）的 mesh `cpuVertices` / `vboDraws` 为 `0`；将 `renderMeshShadows` 改为 `true` 后 shadow pass 出现非零计数
 - [ ] `debugStats=false` 保存热重载后不再输出 `[cgcmmesh-debug]` 日志；重新开启后约每 5 秒恢复输出，且计数从零重新开始（不包含关闭期间累计值）
 
-## 堆积测试
 
 ### feature/scope-and-ammo-mesh（记录：[docs/branchs/feature/scope-and-ammo-mesh.md](docs/branchs/feature/scope-and-ammo-mesh.md)）
 

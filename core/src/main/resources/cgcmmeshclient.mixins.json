@@ -8,7 +8,10 @@
     "BakedMeshMixin",
     "ClientAmmoIndexInstanceMixin",
     "ClientAttachmentIndexInstanceMixin",
+    "ClientRenderUtilsRenderTypeMixin",
     "GunDisplayInstanceMixin",
+    "GunLoaderMixin",
+    "ModelObjectRenderMixin",
     "StaticBakeMixin"
   ],
   "injectors": {
