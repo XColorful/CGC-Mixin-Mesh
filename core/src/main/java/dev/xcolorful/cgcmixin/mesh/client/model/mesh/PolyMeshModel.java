@@ -56,6 +56,7 @@ public final class PolyMeshModel {
     private final Set<String> specialRootBones = new HashSet<>();
     private boolean ocularBonesHidden = false;
     private boolean ocularRingBonesHidden = false;
+    private final Set<String> suppressedStencilBones = new HashSet<>();
 
     public PolyMeshModel(JsonObject rawJson) {
         parse(rootGeometry(rawJson));
@@ -283,10 +284,39 @@ public final class PolyMeshModel {
     @PureAiGenerated
     boolean isHiddenForNormalPass(String boneName) {
         if (boneName == null) return false;
+        if (suppressedStencilBones.contains(boneName)) return true;
         if (divisionBones.contains(boneName)) return true;
         if (ocularBonesHidden && ocularBones.contains(boneName)) return true;
         if (ocularRingBonesHidden && ocularRingBones.contains(boneName)) return true;
         return !excludedBones.isEmpty() && excludedBones.contains(boneName);
+    }
+
+    /**
+     * CGC 瞄具模板路径把目标部件交给 {@link #renderSubtreeForStencil} 发射网格时，
+     * 暂时屏蔽普通编译路径对目标子树的重复发射，调用方的 {@code part.render} 只绘制 cube。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    public void suppressStencilSubtree(String rootBoneName) {
+        suppressedStencilBones.clear();
+        BedrockPart bone = findBone(rootBoneName);
+        if (bone != null) collectSubtreeBones(bone, suppressedStencilBones);
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public void clearSuppressedStencilSubtree() {
+        suppressedStencilBones.clear();
+    }
+
+    /**
+     * 是否为瞄具模板分组根节点（ocular / ocular_ring / division）。
+     */
+    @NeedHumanReview
+    @PureAiGenerated
+    public boolean isScopeStencilGroupRoot(String boneName) {
+        if (boneName == null) return false;
+        return NodeName.OCULAR_RING.matches(boneName) || isOcularRoot(boneName) || isDivisionRoot(boneName);
     }
 
     // --------Subtree exclusion--------

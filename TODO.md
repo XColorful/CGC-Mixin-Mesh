@@ -22,19 +22,21 @@ CGC Mixin Mesh（上游基线：TacZ Mesh Loader，上游仓库 [VellEagle/TacZM
 | F02 | [枪械模型 mesh 接入](docs/todo/F02-gun-mesh-model.md) | ✅ 已完成 | 注册 `mesh` 模型类型，并在未显式指定类型时自动探测 `poly_mesh` |
 | F03 | [LOD 模型 mesh 支持](docs/todo/F03-lod-mesh.md) | ✅ 已完成 | 枪械与配件 LOD 模型同样自动探测并加载 `poly_mesh`，保留原 LOD 纹理与 cube-only 回退 |
 | F04 | [配件模型 mesh 接入](docs/todo/F04-attachment-mesh-model.md) | ✅ 已完成 | 配件普通模型在创建后挂接 `poly_mesh`，保留 cube-only 模型与瞄具元数据；瞄具模板待 F05 |
-| F05 | [瞄具 ocular / division mesh 模板渲染](docs/todo/F05-scope-stencil-mesh.md) | ⚠️ 待办 | 让 `ocular` / `ocular_ring` / `division` 网格参与瞄具模板测试与目镜遮罩 |
-| F06 | [弹药模型 mesh 支持](docs/todo/F06-ammo-mesh-model.md) | ⚠️ 待办 | 弹药物品、弹药实体与药壳模型支持 `poly_mesh` |
+| F05 | [瞄具 ocular / division mesh 模板渲染](docs/todo/F05-scope-stencil-mesh.md) | ✅ 已完成 | 在 CGC 瞄具模板 `renderModelPart` 前后衔接 `ocular` / `ocular_ring` / `division` 网格，通过 `renderSubtreeForStencil` 在当前模板状态下发射并刷写缓冲 |
+| F06 | [弹药模型 mesh 支持](docs/todo/F06-ammo-mesh-model.md) | ✅ 已完成 | 弹药展示模型、弹药实体模型与药壳模型创建后追加 `poly_mesh` 几何，保留 cube 几何与 display 纹理路径 |
 | F07 | [方块模型 mesh 支持](docs/todo/F07-block-mesh-model.md) | ❌ 阻塞 | 方块展示模型支持 `poly_mesh`；CGC 本体已无方块运行时渲染目标 |
 | F08 | [附加弹匣动画 mesh 支持](docs/todo/F08-additional-magazine-mesh.md) | ⚠️ 待办 | 换弹时 `additional_magazine` 渲染的弹匣子树包含 `poly_mesh` |
 | F09 | [半透明 mesh 分层与批量刷写](docs/todo/F09-translucent-mesh.md) | ⚠️ 待办 | 按骨骼名识别半透明网格，分层渲染并批量提交 translucent 缓冲 |
 
-F01–F04 已知限制：
+F01–F06 已知限制：
 
 - 半透明骨骼已识别并标记，但 translucent 分层与批量刷写待 F09，当前半透明网格随正常渲染管线绘制。
-- `ocular` / `ocular_ring` / `division` 隐藏组与子树 / 模板渲染接口已在核心层提供，瞄具模板接入待 F05；动态隐藏或子树排除标记尚未接入 CGC 静态烘焙指纹失效，待 F05 / F08 接入时处理。
-- 配件 `division` 网格在正常渲染路径被隐藏；CGC 瞄具 / 机瞄模板路径目前通过 `BedrockPart.render` 绘制，未调用 `renderSubtreeForStencil`，因此 `division` 网格要等 F05 才能进入模板渲染；`ocular` / `ocular_ring` / `scope_body` 随 CGC 既有 `part.render` 路径绘制。
-- 枪械仅替换默认模型类型（未指定或 `default`）自动探测；显式非默认自定义模型类型保持原样。配件无模型类型工厂，在 `AttachmentModelObject` 创建后追加网格，不替换模型对象。
-- 弹药（F06）、方块（F07 阻塞）尚未接入；附加弹匣（F08）尚未针对 mesh 子树调用 `renderSubtreeDirect`。
+- `ocular` / `ocular_ring` / `division` 动态隐藏标志与子树排除尚未接入 CGC 静态烘焙指纹失效，待 F08 / 后续接入时处理。
+- F05 在 `_AttachmentModelRender.renderModelPart` 前后挂接：绘制期间暂存普通编译对目标特殊组子树的网格发射，保持 cube 与静态烘焙原样，返回时在当前 GL 模板状态与 CGC 缓冲源上调用 `renderSubtreeForStencil` 发射网格并立即刷写。CGC 1.20.1 基线没有 TaCZ 1.2 的独立 `ScopeLensRenderer` / TSO 延迟绘制，`renderSubtreeInBoneSpace` 与 `computeSubtreeBoundsInBoneSpace` 仍保留给 F17 等后续兼容；`AttachmentModelAR.renderBoth/renderScope/renderSight` 接管模板绘制时不会经过 `renderModelPart`，对应网格需由 AR 兼容处理（F16）。
+- 配件 `scope_body` 网格继续随 CGC 原生 `part.render` 路径绘制；`ocular` / `ocular_ring` / `division` 特殊组由 F05 的模板衔接绘制。
+- 枪械仅替换默认模型类型（未指定或 `default`）自动探测；显式非默认自定义模型类型保持原样。配件与弹药无模型类型工厂，在 `AttachmentModelObject` / `AmmoModelObject` 创建后追加网格，不替换模型对象。
+- 弹药模型（F06）在 CGC `ClientAmmoIndexInstance.resetCache()` 创建模型后追加网格，保留 cube 几何与 display 纹理；GUI 物品图标仍按 CGC 原 slot 贴图路径渲染，3D 模型（含 mesh）用于手部 / 掉落物 / 展示框 / 展示上下文。
+- 方块（F07 阻塞）尚未接入；附加弹匣（F08）尚未针对 mesh 子树调用 `renderSubtreeDirect`。
 - 三角形补退化四边形、多边形不做通用三角剖分；顶点绕序按多数决校正。
 
 ## 渲染基础设施与配置
