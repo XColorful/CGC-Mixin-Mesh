@@ -8,7 +8,7 @@
 - 分支：`fix/review-infrastructure`
 - 基线：`core1.20.1`（`aa6f22b Merge pull request #6 from XColorful/fix/mixin-config-audit`）
 - 参考：`D:\Github\CGC-Mixin-Addon`（`fix/review-infrastructure`，`9525afe` 只读）、`D:\Github\CGC-Tactical-Addon`、`D:\Github\Custom-Gun-Continued`（`core1.20.1` 只读）、`.claude/skills/ai-generation-convention/SKILL.md`、CGC `resource-location-usage-convention`
-- 代码提交：`2d5d024 fix: align mesh infrastructure with CGC and Tactical conventions`
+- 代码提交：`2d5d024 fix: align mesh infrastructure with CGC and Tactical conventions`、`9c4957d fix: rely on class-level AI annotations for new types`
 - 运行时验证：**未执行**（仅编译、reobf、jar 与静态检查）
 
 ## Review 清单逐项核对
@@ -43,7 +43,7 @@
   - 仅 `GeoMeshResource` 中通过 CGC `IMcRegistry#createResourceLocation` 拼接模型资源路径，其余临时 `ResourceLocation` 均使用 `var` 与 `location` 后缀。
 - jar 校验：`cgcmmesh-0.0.0-forge-1.20.1.jar` 含新类 `ClientEventHandlers`、`ClientModConfigTag`、`PolyMeshTag`、`ForgeClientSetup`，不再含 `ForgeClientMeshConfig`；四份 mixin 配置与 refmap 均在包内，manifest `MixinConfigs` 为四个配置拼接。
 - 资源与依赖：未新增/修改美术、音频、语言等资源；未修改 `build.gradle`/`gradle.properties` 依赖；未修改 `.claude/skills/ai-generation-convention/SKILL.md`。
-- 新增 AI 标记（相对基线 `aa6f22b` 的新增行）：`@PureAiGenerated` +10，`@NeedHumanReview` +10（`CgcmMesh` 3/3、`ClientEventHandlers` 3/3、`ClientModConfigTag` 1/1、`PolyMeshTag` 1/1、`ForgeClientSetup` 2/2）。
+- 新增 AI 标记（相对基线 `aa6f22b` 的新增行）：`@PureAiGenerated` +5，`@NeedHumanReview` +5（`CgcmMesh` 1/1、`ClientEventHandlers` 1/1、`ClientModConfigTag` 1/1、`PolyMeshTag` 1/1、`ForgeClientSetup` 1/1）。按补充规则，类已挂 `@PureAiGenerated` 与 `@NeedHumanReview` 时由类级注解覆盖类内方法，不再重复给方法添加 AI 注解。
 
 ## Wiki 同步
 
