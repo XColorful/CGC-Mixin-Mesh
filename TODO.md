@@ -7,7 +7,7 @@ CGC Mixin Mesh（上游基线：TacZ Mesh Loader，上游仓库 [VellEagle/TacZM
 状态说明：
 
 - **⚠️ 待办**：尚未在 CGC Mixin Mesh 实现；CGC 侧具备对应结构，可通过 CGC 公开 API/事件或 Mixin CGC 内部实现接入。
-- **✅ 已完成**：已在 CGC Mixin Mesh 实现（当前无已完成项）。
+- **✅ 已完成**：已在 CGC Mixin Mesh 实现。
 - **✅ CGC 已内置**：CGC 本体已提供等价功能，无需迁移。
 - **❌ 阻塞**：不能直接接到 CGC，已在文档中留下说明，暂不研究适配方式。
 - **❌ 不适用**：仅服务于 TaCZ 版本适配，不属于 CGC 迁移范围。
@@ -18,8 +18,8 @@ CGC Mixin Mesh（上游基线：TacZ Mesh Loader，上游仓库 [VellEagle/TacZM
 
 | 编号 | 功能 | 当前状态 | 简述 |
 | --- | --- | --- | --- |
-| F01 | [poly_mesh 核心解析与渲染](docs/todo/F01-poly-mesh-core.md) | ⚠️ 待办 | 解析基岩模型 `poly_mesh`，承担网格顶点、UV、法线、可见性与子树渲染 |
-| F02 | [枪械模型 mesh 接入](docs/todo/F02-gun-mesh-model.md) | ⚠️ 待办 | 注册 `mesh` 模型类型，并在未显式指定类型时自动探测 `poly_mesh` |
+| F01 | [poly_mesh 核心解析与渲染](docs/todo/F01-poly-mesh-core.md) | ✅ 已完成 | 解析基岩模型 `poly_mesh`，以 `IBedrockCube` 接入 `BedrockPart`，承担网格顶点、UV、法线、可见性与子树渲染 |
+| F02 | [枪械模型 mesh 接入](docs/todo/F02-gun-mesh-model.md) | ✅ 已完成 | 注册 `mesh` 模型类型，并在未显式指定类型时自动探测 `poly_mesh` |
 | F03 | [LOD 模型 mesh 支持](docs/todo/F03-lod-mesh.md) | ⚠️ 待办 | 枪械与配件 LOD 模型同样加载并渲染 `poly_mesh` |
 | F04 | [配件模型 mesh 接入](docs/todo/F04-attachment-mesh-model.md) | ⚠️ 待办 | 配件普通模型加载 `poly_mesh`，保留 cube-only 模型与瞄具元数据 |
 | F05 | [瞄具 ocular / division mesh 模板渲染](docs/todo/F05-scope-stencil-mesh.md) | ⚠️ 待办 | 让 `ocular` / `ocular_ring` / `division` 网格参与瞄具模板测试与目镜遮罩 |
@@ -27,6 +27,13 @@ CGC Mixin Mesh（上游基线：TacZ Mesh Loader，上游仓库 [VellEagle/TacZM
 | F07 | [方块模型 mesh 支持](docs/todo/F07-block-mesh-model.md) | ❌ 阻塞 | 方块展示模型支持 `poly_mesh`；CGC 本体已无方块运行时渲染目标 |
 | F08 | [附加弹匣动画 mesh 支持](docs/todo/F08-additional-magazine-mesh.md) | ⚠️ 待办 | 换弹时 `additional_magazine` 渲染的弹匣子树包含 `poly_mesh` |
 | F09 | [半透明 mesh 分层与批量刷写](docs/todo/F09-translucent-mesh.md) | ⚠️ 待办 | 按骨骼名识别半透明网格，分层渲染并批量提交 translucent 缓冲 |
+
+F01 / F02 已知限制：
+
+- 半透明骨骼已识别并标记，但 translucent 分层与批量刷写待 F09，当前半透明网格随正常渲染管线绘制。
+- `ocular` / `ocular_ring` / `division` 隐藏组与子树 / 模板渲染接口已在核心层提供，瞄具模板接入待 F05；动态隐藏或子树排除标记尚未接入 CGC 静态烘焙指纹失效，待 F05 / F08 接入时处理。
+- 仅支持枪械主模型的 `mesh` 类型与自动探测；LOD（F03）、配件（F04）、弹药（F06）尚未接入。
+- 三角形补退化四边形、多边形不做通用三角剖分；顶点绕序按多数决校正。
 
 ## 渲染基础设施与配置
 
