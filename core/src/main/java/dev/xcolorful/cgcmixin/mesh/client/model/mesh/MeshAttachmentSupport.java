@@ -7,6 +7,11 @@ import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.customgun.client.model.AttachmentModelObject;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * 配件模型的 {@code poly_mesh} 载入：在 CGC 创建 {@link AttachmentModelObject} 之后，
@@ -18,6 +23,12 @@ import net.minecraft.resources.ResourceLocation;
 @NeedHumanReview
 @PureAiGenerated
 public final class MeshAttachmentSupport {
+
+    /**
+     * 记录配件模型对象到网格模型的对应关系，供瞄具模板渲染查询；使用弱引用键避免旧模型常驻。
+     */
+    private static final Map<AttachmentModelObject, PolyMeshModel> ATTACHMENT_POLY_MESH_MODELS =
+            Collections.synchronizedMap(new WeakHashMap<>());
 
     private MeshAttachmentSupport() {
     }
@@ -33,6 +44,7 @@ public final class MeshAttachmentSupport {
             PolyMeshModel polyMeshModel = new PolyMeshModel(rawJson);
             if (!polyMeshModel.hasAnyMesh()) return false;
             polyMeshModel.attach(model.getShouldRender());
+            ATTACHMENT_POLY_MESH_MODELS.put(model, polyMeshModel);
             CgcmMesh.LOGGER.info("[cgcmmesh] Loaded poly_mesh attachment model '{}'", modelLocation);
             return true;
         } catch (Exception e) {
@@ -40,5 +52,12 @@ public final class MeshAttachmentSupport {
                     modelLocation, e);
             return false;
         }
+    }
+
+    @NeedHumanReview
+    @PureAiGenerated
+    public static @Nullable PolyMeshModel getAttachmentPolyMeshModel(AttachmentModelObject model) {
+        if (model == null) return null;
+        return ATTACHMENT_POLY_MESH_MODELS.get(model);
     }
 }
