@@ -5,9 +5,11 @@
   "refmap": "cgcmmesh.refmap.json",
   "client": [
     "AttachmentModelRenderMixin",
+    "BakedMeshMixin",
     "ClientAmmoIndexInstanceMixin",
     "ClientAttachmentIndexInstanceMixin",
-    "GunDisplayInstanceMixin"
+    "GunDisplayInstanceMixin",
+    "StaticBakeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
