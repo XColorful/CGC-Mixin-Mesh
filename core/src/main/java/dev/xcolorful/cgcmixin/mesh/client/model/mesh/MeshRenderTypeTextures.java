@@ -15,13 +15,13 @@ import java.util.Map;
  * 供半透明分层在模型 RenderType 已确定时复用同一贴图构造 {@code entityTranslucentCull}。
  *
  * <p>使用 RenderType 实例身份作键（与 CGC 静态烘焙 / RenderTypePipelineBake 的缓存键口径一致），
- * 记录由 forgeclient 侧 Mixin 拦截 CGC RenderType 工厂时写入。</p>
+ * 记录由 core 客户端 Mixin（{@code ClientRenderUtilsRenderTypeMixin}）拦截 CGC RenderType 工厂时写入。</p>
  */
 @NeedHumanReview
 @PureAiGenerated
 public final class MeshRenderTypeTextures {
 
-    private static final Map<RenderType, ResourceLocation> TEXTURES =
+    private static final Map<RenderType, ResourceLocation> TEXTURE_LOCATIONS =
             Collections.synchronizedMap(new IdentityHashMap<>());
 
     private MeshRenderTypeTextures() {
@@ -29,15 +29,16 @@ public final class MeshRenderTypeTextures {
 
     @NeedHumanReview
     @PureAiGenerated
-    public static void record(@Nullable RenderType renderType, @Nullable ResourceLocation texture) {
-        if (renderType == null || texture == null) return;
-        TEXTURES.put(renderType, texture);
+    public static void record(@Nullable RenderType renderType,
+                              @Nullable ResourceLocation textureLocation) {
+        if (renderType == null || textureLocation == null) return;
+        TEXTURE_LOCATIONS.put(renderType, textureLocation);
     }
 
     @NeedHumanReview
     @PureAiGenerated
-    public static @Nullable ResourceLocation textureOf(@Nullable RenderType renderType) {
+    public static @Nullable ResourceLocation textureLocationOf(@Nullable RenderType renderType) {
         if (renderType == null) return null;
-        return TEXTURES.get(renderType);
+        return TEXTURE_LOCATIONS.get(renderType);
     }
 }

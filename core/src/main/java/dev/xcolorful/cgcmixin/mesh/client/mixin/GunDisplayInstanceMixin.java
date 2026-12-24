@@ -85,12 +85,13 @@ public abstract class GunDisplayInstanceMixin {
 
     @NeedHumanReview
     @PureAiGenerated
-    private @Nullable GunModelObject cgcmmesh$createReplacement(GunDisplay display, @Nullable ResourceLocation modelLocation) {
+    private @Nullable GunModelObject cgcmmesh$createReplacement(GunDisplay display,
+                                                               @Nullable ResourceLocation modelLocation) {
         IGunModelType declaredType = display.getGunModelType();
         if (declaredType != null && declaredType != GunModelType.DEFAULT) return null;
         if (modelLocation == null || !GeoMeshResource.containsPolyMesh(modelLocation)) return null;
 
-        BedrockModel bedrockModel = ClientResourceApi.getBedrockModel(modelLocation);
+        @Nullable BedrockModel bedrockModel = ClientResourceApi.getBedrockModel(modelLocation);
         if (bedrockModel == null) return null;
 
         GunModelObject replacement = MeshGunModelObject.fromPojo(bedrockModel);

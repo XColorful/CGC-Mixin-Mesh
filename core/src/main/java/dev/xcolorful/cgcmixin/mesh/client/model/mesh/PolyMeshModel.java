@@ -10,7 +10,13 @@ import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
 import dev.xcolorful.customgun.client.model.bedrock.BedrockPart;
 import dev.xcolorful.customgun.client.util.ClientRenderUtils;
+import dev.xcolorful.customgun.core.api.resource.assets.model.BedrockModelTag;
+import dev.xcolorful.customgun.core.api.resource.assets.model.bedrock._GeometryModelTag;
 import dev.xcolorful.customgun.core.api.resource.assets.model.bedrock.geometry.NodeName;
+import dev.xcolorful.cgcmixin.mesh.core.api.resource.assets.model.bedrock.geometry.PolyMeshTag;
+import dev.xcolorful.customgun.core.api.resource.assets.model.bedrock.geometry._BoneTag;
+import dev.xcolorful.customgun.core.api.resource.assets.model.bedrock.geometry._DescriptionTag;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -65,9 +71,9 @@ public final class PolyMeshModel {
 
     @NeedHumanReview
     @PureAiGenerated
-    private static JsonObject rootGeometry(JsonObject rawJson) {
-        if (!rawJson.has("minecraft:geometry")) return null;
-        JsonArray geometries = rawJson.getAsJsonArray("minecraft:geometry");
+    private static @Nullable JsonObject rootGeometry(JsonObject rawJson) {
+        if (!rawJson.has(BedrockModelTag.GEOMETRY_MODEL)) return null;
+        JsonArray geometries = rawJson.getAsJsonArray(BedrockModelTag.GEOMETRY_MODEL);
         if (geometries == null || geometries.isEmpty()) return null;
         JsonElement first = geometries.get(0);
         if (first == null || !first.isJsonObject()) return null;
@@ -78,31 +84,37 @@ public final class PolyMeshModel {
     @PureAiGenerated
     private void parse(JsonObject geometry) {
         if (geometry == null) return;
-        JsonObject description = geometry.has("description") ? geometry.getAsJsonObject("description") : null;
-        if (description == null || !description.has("texture_width") || !description.has("texture_height")) {
+        JsonObject description = geometry.has(_GeometryModelTag.DESCRIPTION)
+                ? geometry.getAsJsonObject(_GeometryModelTag.DESCRIPTION)
+                : null;
+        if (description == null
+                || !description.has(_DescriptionTag.TEXTURE_WIDTH)
+                || !description.has(_DescriptionTag.TEXTURE_HEIGHT)) {
             throw new IllegalArgumentException("poly_mesh model is missing description.texture_width / texture_height");
         }
-        float texWidth = description.get("texture_width").getAsFloat();
-        float texHeight = description.get("texture_height").getAsFloat();
-        JsonArray bones = geometry.has("bones") ? geometry.getAsJsonArray("bones") : null;
+        float texWidth = description.get(_DescriptionTag.TEXTURE_WIDTH).getAsFloat();
+        float texHeight = description.get(_DescriptionTag.TEXTURE_HEIGHT).getAsFloat();
+        JsonArray bones = geometry.has(_GeometryModelTag.BONES)
+                ? geometry.getAsJsonArray(_GeometryModelTag.BONES)
+                : null;
         if (bones == null) return;
 
         for (JsonElement boneElement : bones) {
             JsonObject boneObject = boneElement.getAsJsonObject();
-            if (!boneObject.has("poly_mesh") || !boneObject.has("name")) continue;
-            String name = boneObject.get("name").getAsString();
+            if (!boneObject.has(PolyMeshTag.POLY_MESH) || !boneObject.has(_BoneTag.NAME)) continue;
+            String name = boneObject.get(_BoneTag.NAME).getAsString();
             float pivotX = 0.0F, pivotY = 0.0F, pivotZ = 0.0F;
-            if (boneObject.has("pivot")) {
-                JsonArray pivot = boneObject.getAsJsonArray("pivot");
+            if (boneObject.has(_BoneTag.PIVOT)) {
+                JsonArray pivot = boneObject.getAsJsonArray(_BoneTag.PIVOT);
                 pivotX = pivot.get(0).getAsFloat();
                 pivotY = pivot.get(1).getAsFloat();
                 pivotZ = pivot.get(2).getAsFloat();
             }
-            PolyMesh mesh = new PolyMesh(boneObject.getAsJsonObject("poly_mesh"), texWidth, texHeight,
+            PolyMesh mesh = new PolyMesh(boneObject.getAsJsonObject(PolyMeshTag.POLY_MESH), texWidth, texHeight,
                     pivotX, pivotY, pivotZ);
             if (mesh.getVertexCount() <= 0) continue;
             meshMap.computeIfAbsent(name, key -> new ArrayList<>()).add(mesh);
-            if (name.toLowerCase(Locale.ROOT).contains("translucent")) {
+            if (name.toLowerCase(Locale.ROOT).contains(PolyMeshTag.TRANSLUCENT)) {
                 translucentBones.add(name);
                 mesh.setTranslucent(true);
             }
@@ -212,14 +224,17 @@ public final class PolyMeshModel {
         if (NodeName.OCULAR.matches(name) || NodeName.OCULAR_SIGHT.matches(name) || NodeName.OCULAR_SCOPE.matches(name)) {
             return true;
         }
-        if (NodeName.Prefix.OCULAR_SIGHT.matches(name)) {
-            return isNumericSuffix(name.substring("ocular_sight_".length()));
+        String ocularSightSuffix = NodeName.Prefix.OCULAR_SIGHT.getStrippedIfMatches(name);
+        if (ocularSightSuffix != null) {
+            return isNumericSuffix(ocularSightSuffix);
         }
-        if (NodeName.Prefix.OCULAR_SCOPE.matches(name)) {
-            return isNumericSuffix(name.substring("ocular_scope_".length()));
+        String ocularScopeSuffix = NodeName.Prefix.OCULAR_SCOPE.getStrippedIfMatches(name);
+        if (ocularScopeSuffix != null) {
+            return isNumericSuffix(ocularScopeSuffix);
         }
-        if (name.startsWith("ocular_") && !name.startsWith("ocular_ring")) {
-            return isNumericSuffix(name.substring("ocular_".length()));
+        String ocularSuffix = NodeName.Prefix.OCULAR.getStrippedIfMatches(name);
+        if (ocularSuffix != null) {
+            return isNumericSuffix(ocularSuffix);
         }
         return false;
     }
@@ -228,8 +243,9 @@ public final class PolyMeshModel {
     @PureAiGenerated
     private static boolean isDivisionRoot(String name) {
         if (NodeName.DIVISION.matches(name)) return true;
-        if (name.startsWith("division_")) {
-            return isNumericSuffix(name.substring("division_".length()));
+        String divisionSuffix = NodeName.Prefix.DIVISION.getStrippedIfMatches(name);
+        if (divisionSuffix != null) {
+            return isNumericSuffix(divisionSuffix);
         }
         return false;
     }
@@ -754,7 +770,7 @@ public final class PolyMeshModel {
      */
     @NeedHumanReview
     @PureAiGenerated
-    public float[] computeSubtreeBoundsInBoneSpace(String rootBoneName) {
+    public @Nullable float[] computeSubtreeBoundsInBoneSpace(String rootBoneName) {
         BedrockPart bone = findBone(rootBoneName);
         if (bone == null) return null;
         float[] bounds = {
@@ -810,7 +826,7 @@ public final class PolyMeshModel {
 
     @NeedHumanReview
     @PureAiGenerated
-    private BedrockPart findBone(String name) {
+    private @Nullable BedrockPart findBone(String name) {
         return name == null ? null : partByName.get(name);
     }
 

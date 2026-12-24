@@ -9,6 +9,7 @@ import dev.xcolorful.cgcmixin.mesh.client.config.MeshClientConfig;
 import dev.xcolorful.cgcmixin.mesh.client.util.MeshRenderStats;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
+import dev.xcolorful.cgcmixin.mesh.core.api.resource.assets.model.bedrock.geometry.PolyMeshTag;
 import dev.xcolorful.customgun.client.api.model.bedrock.IBedrockCube;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -43,12 +44,12 @@ public final class PolyMesh implements IBedrockCube {
 
     public PolyMesh(JsonObject meshObj, float texWidth, float texHeight,
                     float pivotX, float pivotY, float pivotZ) {
-        boolean normalizedUvs = meshObj.has("normalized_uvs") && meshObj.get("normalized_uvs").getAsBoolean();
-        float[][] positions = parse2DArray(meshObj.getAsJsonArray("positions"), 3);
+        boolean normalizedUvs = meshObj.has(PolyMeshTag.NORMALIZED_UVS) && meshObj.get(PolyMeshTag.NORMALIZED_UVS).getAsBoolean();
+        float[][] positions = parse2DArray(meshObj.getAsJsonArray(PolyMeshTag.POSITIONS), 3);
         // 强制平面着色，normals 仍按格式解析以保持输入校验一致
-        parse2DArray(meshObj.getAsJsonArray("normals"), 3);
-        float[][] uvs = parse2DArray(meshObj.getAsJsonArray("uvs"), 2);
-        int[][][] polys = parse3DArray(meshObj.getAsJsonArray("polys"));
+        parse2DArray(meshObj.getAsJsonArray(PolyMeshTag.NORMALS), 3);
+        float[][] uvs = parse2DArray(meshObj.getAsJsonArray(PolyMeshTag.UVS), 2);
+        int[][][] polys = parse3DArray(meshObj.getAsJsonArray(PolyMeshTag.POLYS));
 
         float[][] converted = new float[positions.length][3];
         for (int i = 0; i < positions.length; i++) {

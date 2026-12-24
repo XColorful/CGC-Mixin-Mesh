@@ -12,7 +12,6 @@ import dev.xcolorful.customgun.client.model._AttachmentModelRender;
 import dev.xcolorful.customgun.client.model.AttachmentModelObject;
 import dev.xcolorful.customgun.client.model.bedrock.BedrockPart;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -43,7 +42,7 @@ public abstract class AttachmentModelRenderMixin {
                                                    int light, int overlay,
                                                    @Nullable List<BedrockPart> path,
                                                    CallbackInfo ci) {
-        MeshRenderContext.enter(MeshRenderTypeTextures.textureOf(renderType) != null);
+        MeshRenderContext.enter(MeshRenderTypeTextures.textureLocationOf(renderType) != null);
         ScopeMeshSupport.beginModelPartStencil(_this, path);
     }
 
@@ -57,12 +56,13 @@ public abstract class AttachmentModelRenderMixin {
                                                  int light, int overlay,
                                                  @Nullable List<BedrockPart> path,
                                                  CallbackInfo ci) {
-        ResourceLocation texture = MeshRenderTypeTextures.textureOf(renderType);
+        var textureLocation = MeshRenderTypeTextures.textureLocationOf(renderType);
         try {
             ScopeMeshSupport.endModelPartStencil(_this, poseStack, path, renderType, light, overlay);
         } finally {
             MeshRenderContext.exit();
         }
-        TranslucentMeshSupport.renderModelPartStencilTranslucent(_this, poseStack, path, texture, light, overlay);
+        TranslucentMeshSupport.renderModelPartStencilTranslucent(_this, poseStack, path,
+                textureLocation, light, overlay);
     }
 }

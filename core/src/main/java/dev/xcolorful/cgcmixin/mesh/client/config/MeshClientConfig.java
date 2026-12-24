@@ -2,9 +2,12 @@ package dev.xcolorful.cgcmixin.mesh.client.config;
 
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.NeedHumanReview;
 import dev.xcolorful.cgcmixin.mesh.core.api.annotation.PureAiGenerated;
+import dev.xcolorful.cgcmixin.mesh.core.api.config.ClientModConfigTag;
+import dev.xcolorful.customgun.CustomGun;
 import dev.xcolorful.customgun.client.compat.iris.IrisCompat;
 import dev.xcolorful.customgun.core.api.config.IModConfigSpec;
 import dev.xcolorful.customgun.core.api.config.IModConfigSpecBuilder;
+import dev.xcolorful.customgun.core.api.config.ModConfigType;
 
 /**
  * CGC Mixin Mesh 客户端配置，复用 CGC {@link IModConfigSpecBuilder} 注册为客户端配置
@@ -17,7 +20,7 @@ import dev.xcolorful.customgun.core.api.config.IModConfigSpecBuilder;
  *
  * <p>上游的 {@code accelerated_rendering.arMode} / {@code arModeWithShaders} / {@code arForScopes}
  * 依赖尚未实现的 Accelerated Rendering 兼容（F16），暂不注册，避免出现“可修改但无效”的配置项。
- * 配置值不缓存在本类中，由 Forge 自动重载配置后即时生效；读取失败时安全回退到默认值。</p>
+ * 配置值不缓存在本类中，由平台配置系统自动重载后即时生效；读取失败时安全回退到默认值。</p>
  */
 @NeedHumanReview
 @PureAiGenerated
@@ -31,19 +34,18 @@ public final class MeshClientConfig {
 
     @NeedHumanReview
     @PureAiGenerated
-    public static void init(IModConfigSpecBuilder builder) {
-        builder.startBuild("shaders");
-        builder.addComments(
-                "Whether poly_mesh parts cast shadows while a shader pack is active.",
-                "Set to false if shaders make mesh guns heavy (cube parts still cast shadows).");
-        RENDER_MESH_SHADOWS = builder.addConfig("renderMeshShadows", false);
+    public static void init() {
+        IModConfigSpecBuilder builder = CustomGun.getModConfigSpecBuilder();
+        builder.startBuild(ClientModConfigTag.shaders_path);
+        builder.addComments(ClientModConfigTag.renderMeshShadows_comment);
+        RENDER_MESH_SHADOWS = builder.addConfig(ClientModConfigTag.renderMeshShadows_path, false);
         builder.finishBuild();
 
-        builder.startBuild("debug");
-        builder.addComment(
-                "Write rendering statistics of mesh guns to latest.log every 5 seconds.");
-        DEBUG_STATS = builder.addConfig("debugStats", true);
+        builder.startBuild(ClientModConfigTag.debug_path);
+        builder.addComment(ClientModConfigTag.debugStats_comment);
+        DEBUG_STATS = builder.addConfig(ClientModConfigTag.debugStats_path, true);
         builder.finishBuild();
+        builder.buildAndRegister(ModConfigType.CLIENT);
     }
 
     /**

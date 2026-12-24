@@ -42,23 +42,23 @@ public final class TranslucentMeshSupport {
     @PureAiGenerated
     public static void renderModelTranslucent(ModelObject model,
                                               PoseStack poseStack,
-                                              @Nullable ResourceLocation texture,
+                                              @Nullable ResourceLocation textureLocation,
                                               @Nullable ItemDisplayContext transformType,
                                               int light, int overlay,
                                               float red, float green, float blue, float alpha) {
-        if (model == null || texture == null) return;
+        if (model == null || textureLocation == null) return;
         if (ClientRenderHelper.FirstPersonArmHelper.getFirstPersonArmCollector() == null) return;
         PolyMeshModel meshModel = MeshAttachmentSupport.getPolyMeshModel(model);
         if (meshModel == null || !meshModel.hasTranslucentMeshes()) return;
 
         MultiBufferSource.BufferSource bufferSource = ClientRenderHelper.GL.getModelBufferSource();
-        RenderType translucentType = ClientRenderUtils.RenderType_.entityTranslucentCull(texture);
+        RenderType translucentType = ClientRenderUtils.RenderType_.entityTranslucentCull(textureLocation);
         VertexConsumer consumer = bufferSource.getBuffer(translucentType);
         meshModel.renderModelTranslucent(model.getShouldRender(), poseStack, consumer, light, overlay,
                 red, green, blue, alpha);
 
         if (canDeferFlush(transformType, bufferSource)) {
-            MeshTranslucentBatch.markPending(texture);
+            MeshTranslucentBatch.markPending(textureLocation);
             return;
         }
         flushImmediate(bufferSource, translucentType);
@@ -69,9 +69,9 @@ public final class TranslucentMeshSupport {
     public static void renderModelPartStencilTranslucent(AttachmentModelObject attachment,
                                                          PoseStack poseStack,
                                                          @Nullable List<BedrockPart> path,
-                                                         @Nullable ResourceLocation texture,
+                                                         @Nullable ResourceLocation textureLocation,
                                                          int light, int overlay) {
-        if (attachment == null || path == null || path.isEmpty() || texture == null) return;
+        if (attachment == null || path == null || path.isEmpty() || textureLocation == null) return;
         if (ClientRenderHelper.FirstPersonArmHelper.getFirstPersonArmCollector() == null) return;
         PolyMeshModel meshModel = MeshAttachmentSupport.getAttachmentPolyMeshModel(attachment);
         if (meshModel == null || !meshModel.hasTranslucentMeshes()) return;
@@ -79,7 +79,7 @@ public final class TranslucentMeshSupport {
         if (leaf == null || leaf.name == null || !meshModel.hasMeshInSubtree(leaf.name)) return;
 
         MultiBufferSource.BufferSource bufferSource = ClientRenderHelper.GL.getModelBufferSource();
-        RenderType translucentType = ClientRenderUtils.RenderType_.entityTranslucentCull(texture);
+        RenderType translucentType = ClientRenderUtils.RenderType_.entityTranslucentCull(textureLocation);
         VertexConsumer consumer = bufferSource.getBuffer(translucentType);
 
         poseStack.pushPose();
