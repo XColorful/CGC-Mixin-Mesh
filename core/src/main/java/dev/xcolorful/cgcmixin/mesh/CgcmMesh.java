@@ -15,8 +15,6 @@ public class CgcmMesh {
     protected static boolean initialized;
     protected static McSide mcSide = McSide.CLIENT;
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void init(McSide mcSide) {
         if (initialized) return;
 
@@ -25,8 +23,6 @@ public class CgcmMesh {
         initialized = true;
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static McSide getMcSide() {
         return mcSide;
     }

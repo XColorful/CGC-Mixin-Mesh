@@ -14,8 +14,6 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 @Mod.EventBusSubscriber(value = Dist.CLIENT, modid = CgcmMesh.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ForgeClientSetup {
 
-    @NeedHumanReview
-    @PureAiGenerated
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(CgcmMeshClient::onClientSetup);

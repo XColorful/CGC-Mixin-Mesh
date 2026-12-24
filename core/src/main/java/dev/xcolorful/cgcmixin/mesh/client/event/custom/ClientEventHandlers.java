@@ -14,15 +14,11 @@ import dev.xcolorful.customgun.core.api.event.IEventHandler;
 @PureAiGenerated
 public class ClientEventHandlers {
 
-    @NeedHumanReview
-    @PureAiGenerated
     public static void registerAll(ICustomEventRegister customEventRegister) {
         register(customEventRegister, MeshRenderStats.get(), EventType.RENDER_FRAME_EVENT, EventPriority.NORMAL, false);
         register(customEventRegister, MeshTranslucentBatch.get(), EventType.RENDER_LEVEL_STAGE_EVENT, EventPriority.NORMAL, false);
     }
 
-    @NeedHumanReview
-    @PureAiGenerated
     private static void register(ICustomEventRegister customEventRegister, IEventHandler eventHandler,
                                  EventType eventType, EventPriority priority, boolean receiveCanceled) {
         if (customEventRegister.register(eventHandler, eventType, priority, receiveCanceled)) {
